@@ -1,0 +1,20 @@
+[Unit]
+Description=Bob's Burgers appliance player
+After=graphical.target
+Wants=graphical.target
+
+[Service]
+Type=simple
+User=bobs
+WorkingDirectory=/opt/bobs-burgers
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/bobs/.Xauthority
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+ExecStart=/opt/bobs-burgers/.venv/bin/python -m player.appliance_supervisor
+Restart=always
+RestartSec=2
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=graphical.target

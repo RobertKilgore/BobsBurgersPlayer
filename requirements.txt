@@ -1,0 +1,1 @@
+# Playback uses MPV's local JSON IPC; no additional Python packages are required.

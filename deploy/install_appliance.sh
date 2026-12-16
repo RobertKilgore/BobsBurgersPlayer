@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if [[ $EUID -ne 0 ]]; then
+  echo "Run this installer with sudo." >&2
+  exit 1
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y mpv python3 python3-venv openbox lightdm unclutter plymouth plymouth-themes
+
+if ! id bobs >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash bobs
+fi
+usermod -aG video,audio,render,input bobs
+
+install -d -m 0755 /opt/bobs-burgers
+if [[ -d /opt/bobs-burgers/.git ]]; then
+  rm -rf /opt/bobs-burgers/.git
+fi
+rsync -a --delete --exclude '.git' --exclude '.venv' --exclude '__pycache__' ./ /opt/bobs-burgers/
+python3 -m venv /opt/bobs-burgers/.venv
+chown -R bobs:bobs /opt/bobs-burgers
+
+install -d -m 0755 /home/bobs/.config/openbox
+install -m 0644 deploy/openbox/autostart /home/bobs/.config/openbox/autostart
+chown -R bobs:bobs /home/bobs/.config
+
+install -d -m 0755 /etc/lightdm/lightdm.conf.d
+install -m 0644 deploy/lightdm/90-bobs-burgers.conf /etc/lightdm/lightdm.conf.d/90-bobs-burgers.conf
+install -d -m 0755 /etc/grub.d
+install -m 0644 deploy/grub/50_bobs-burgers.cfg /etc/grub.d/50_bobs-burgers.cfg
+
+systemctl set-default graphical.target
+systemctl disable lightdm >/dev/null 2>&1 || true
+systemctl enable lightdm
+
+for unit in getty@tty1.service getty@tty2.service getty@tty3.service; do
+  systemctl disable "$unit" >/dev/null 2>&1 || true
+  systemctl mask "$unit" >/dev/null 2>&1 || true
+done
+
+systemctl disable plymouth-start.service plymouth-quit.service plymouth-quit-wait.service >/dev/null 2>&1 || true
+systemctl mask plymouth-start.service plymouth-quit.service plymouth-quit-wait.service >/dev/null 2>&1 || true
+
+install -d -m 0755 /etc/systemd/system/graphical.target.wants
+install -m 0644 deploy/systemd/bobs-burgers.service /etc/systemd/system/bobs-burgers.service
+systemctl daemon-reload
+systemctl enable bobs-burgers.service
+
+mkdir -p /media/bobs-burgers
+chown bobs:bobs /media/bobs-burgers
+
+update-grub
+
+echo "Bob's Burgers appliance installed."
+echo "Place local media under /media/bobs-burgers and generate data/library.json before rebooting."

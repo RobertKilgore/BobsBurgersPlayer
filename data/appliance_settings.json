@@ -1,0 +1,5 @@
+{
+  "media_directory": "/media/bobs-burgers",
+  "library": "/opt/bobs-burgers/data/library.json",
+  "state": "/opt/bobs-burgers/data/playback_state.json"
+}

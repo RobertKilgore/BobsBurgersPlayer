@@ -1,0 +1,1571 @@
+{
+  "version": 1,
+  "source": "https://api.tvmaze.com/singlesearch/shows?q=Bob%27s%20Burgers&embed=episodes",
+  "episodes": [
+    {
+      "season": 1,
+      "episode": 1,
+      "title": "Human Flesh"
+    },
+    {
+      "season": 1,
+      "episode": 2,
+      "title": "Crawl Space"
+    },
+    {
+      "season": 1,
+      "episode": 3,
+      "title": "Sacred Cow"
+    },
+    {
+      "season": 1,
+      "episode": 4,
+      "title": "Sexy Dance Fighting"
+    },
+    {
+      "season": 1,
+      "episode": 5,
+      "title": "Hamburger Dinner Theater"
+    },
+    {
+      "season": 1,
+      "episode": 6,
+      "title": "Sheesh! Cab, Bob?"
+    },
+    {
+      "season": 1,
+      "episode": 7,
+      "title": "Bed & Breakfast"
+    },
+    {
+      "season": 1,
+      "episode": 8,
+      "title": "Art Crawl"
+    },
+    {
+      "season": 1,
+      "episode": 9,
+      "title": "Spaghetti Western and Meatballs"
+    },
+    {
+      "season": 1,
+      "episode": 10,
+      "title": "Burger War"
+    },
+    {
+      "season": 1,
+      "episode": 11,
+      "title": "Weekend at Mort's"
+    },
+    {
+      "season": 1,
+      "episode": 12,
+      "title": "Lobsterfest"
+    },
+    {
+      "season": 1,
+      "episode": 13,
+      "title": "Torpedo"
+    },
+    {
+      "season": 2,
+      "episode": 1,
+      "title": "The Belchies"
+    },
+    {
+      "season": 2,
+      "episode": 2,
+      "title": "Bob Day Afternoon"
+    },
+    {
+      "season": 2,
+      "episode": 3,
+      "title": "Synchronized Swimming"
+    },
+    {
+      "season": 2,
+      "episode": 4,
+      "title": "Burgerboss"
+    },
+    {
+      "season": 2,
+      "episode": 5,
+      "title": "Food Truckin'"
+    },
+    {
+      "season": 2,
+      "episode": 6,
+      "title": "Dr. Yap"
+    },
+    {
+      "season": 2,
+      "episode": 7,
+      "title": "Moody Foodie"
+    },
+    {
+      "season": 2,
+      "episode": 8,
+      "title": "Bad Tina"
+    },
+    {
+      "season": 2,
+      "episode": 9,
+      "title": "Beefsquatch"
+    },
+    {
+      "season": 3,
+      "episode": 1,
+      "title": "Ear-sy Rider"
+    },
+    {
+      "season": 3,
+      "episode": 2,
+      "title": "Full Bars"
+    },
+    {
+      "season": 3,
+      "episode": 3,
+      "title": "Bob Fires the Kids"
+    },
+    {
+      "season": 3,
+      "episode": 4,
+      "title": "Mutiny on the Windbreaker"
+    },
+    {
+      "season": 3,
+      "episode": 5,
+      "title": "An Indecent Thanksgiving Proposal"
+    },
+    {
+      "season": 3,
+      "episode": 6,
+      "title": "The Deepening"
+    },
+    {
+      "season": 3,
+      "episode": 7,
+      "title": "Tina-Rannosaurus Wrecks"
+    },
+    {
+      "season": 3,
+      "episode": 8,
+      "title": "The Unbearable Like-Likeness of Gene"
+    },
+    {
+      "season": 3,
+      "episode": 9,
+      "title": "God Rest Ye Merry Gentle-Mannequins"
+    },
+    {
+      "season": 3,
+      "episode": 10,
+      "title": "Mother Daughter Laser Razor"
+    },
+    {
+      "season": 3,
+      "episode": 11,
+      "title": "Nude Beach"
+    },
+    {
+      "season": 3,
+      "episode": 12,
+      "title": "Broadcast Wagstaff School News"
+    },
+    {
+      "season": 3,
+      "episode": 13,
+      "title": "My Fuzzy Valentine"
+    },
+    {
+      "season": 3,
+      "episode": 14,
+      "title": "Lindapendant Woman"
+    },
+    {
+      "season": 3,
+      "episode": 15,
+      "title": "O.T. The Outside Toilet"
+    },
+    {
+      "season": 3,
+      "episode": 16,
+      "title": "Topsy"
+    },
+    {
+      "season": 3,
+      "episode": 17,
+      "title": "Two for Tina"
+    },
+    {
+      "season": 3,
+      "episode": 18,
+      "title": "It Snakes a Village"
+    },
+    {
+      "season": 3,
+      "episode": 19,
+      "title": "Family Fracas"
+    },
+    {
+      "season": 3,
+      "episode": 20,
+      "title": "The Kids Run the Restaurant"
+    },
+    {
+      "season": 3,
+      "episode": 21,
+      "title": "Boyz 4 Now"
+    },
+    {
+      "season": 3,
+      "episode": 22,
+      "title": "Carpe Museum"
+    },
+    {
+      "season": 3,
+      "episode": 23,
+      "title": "The Unnatural"
+    },
+    {
+      "season": 4,
+      "episode": 1,
+      "title": "A River Runs Through Bob"
+    },
+    {
+      "season": 4,
+      "episode": 2,
+      "title": "Fort Night"
+    },
+    {
+      "season": 4,
+      "episode": 3,
+      "title": "Seaplane!"
+    },
+    {
+      "season": 4,
+      "episode": 4,
+      "title": "My Big Fat Greek Bob"
+    },
+    {
+      "season": 4,
+      "episode": 5,
+      "title": "Turkey in a Can"
+    },
+    {
+      "season": 4,
+      "episode": 6,
+      "title": "Purple Rain-Union"
+    },
+    {
+      "season": 4,
+      "episode": 7,
+      "title": "Bob and Deliver"
+    },
+    {
+      "season": 4,
+      "episode": 8,
+      "title": "Christmas in the Car"
+    },
+    {
+      "season": 4,
+      "episode": 9,
+      "title": "Slumber Party"
+    },
+    {
+      "season": 4,
+      "episode": 10,
+      "title": "Presto Tina-o"
+    },
+    {
+      "season": 4,
+      "episode": 11,
+      "title": "Easy Commercial, Easy Gommercial"
+    },
+    {
+      "season": 4,
+      "episode": 12,
+      "title": "The Frond Files"
+    },
+    {
+      "season": 4,
+      "episode": 13,
+      "title": "Mazel Tina"
+    },
+    {
+      "season": 4,
+      "episode": 14,
+      "title": "Uncle Teddy"
+    },
+    {
+      "season": 4,
+      "episode": 15,
+      "title": "The Kids Rob a Train"
+    },
+    {
+      "season": 4,
+      "episode": 16,
+      "title": "I Get Psy-chic Out of You"
+    },
+    {
+      "season": 4,
+      "episode": 17,
+      "title": "The Equestranauts"
+    },
+    {
+      "season": 4,
+      "episode": 18,
+      "title": "Ambergris"
+    },
+    {
+      "season": 4,
+      "episode": 19,
+      "title": "The Kids Run Away"
+    },
+    {
+      "season": 4,
+      "episode": 20,
+      "title": "Gene It On"
+    },
+    {
+      "season": 4,
+      "episode": 21,
+      "title": "Wharf Horse (or How Bob Saves/Destroys the Town - Part I)"
+    },
+    {
+      "season": 4,
+      "episode": 22,
+      "title": "World Wharf II: The Wharfening (or How Bob Saves/Destroys the Town -- Part II)"
+    },
+    {
+      "season": 5,
+      "episode": 1,
+      "title": "Work Hard or Die Trying, Girl"
+    },
+    {
+      "season": 5,
+      "episode": 2,
+      "title": "Tina and the Real Ghost"
+    },
+    {
+      "season": 5,
+      "episode": 3,
+      "title": "Friends with Burger-fits"
+    },
+    {
+      "season": 5,
+      "episode": 4,
+      "title": "Dawn of the Peck"
+    },
+    {
+      "season": 5,
+      "episode": 5,
+      "title": "Best Burger"
+    },
+    {
+      "season": 5,
+      "episode": 6,
+      "title": "Father of the Bob"
+    },
+    {
+      "season": 5,
+      "episode": 7,
+      "title": "Tina Tailor Soldier Spy"
+    },
+    {
+      "season": 5,
+      "episode": 8,
+      "title": "Midday Run"
+    },
+    {
+      "season": 5,
+      "episode": 9,
+      "title": "Speakeasy Rider"
+    },
+    {
+      "season": 5,
+      "episode": 10,
+      "title": "Late Afternoon in the Garden of Bob and Louise"
+    },
+    {
+      "season": 5,
+      "episode": 11,
+      "title": "Can't Buy Me Math"
+    },
+    {
+      "season": 5,
+      "episode": 12,
+      "title": "The Millie-Churian Candidate"
+    },
+    {
+      "season": 5,
+      "episode": 13,
+      "title": "The Gayle Tales"
+    },
+    {
+      "season": 5,
+      "episode": 14,
+      "title": "L'il Hard Dad"
+    },
+    {
+      "season": 5,
+      "episode": 15,
+      "title": "Adventures in Chinchilla-sitting"
+    },
+    {
+      "season": 5,
+      "episode": 16,
+      "title": "The Runaway Club"
+    },
+    {
+      "season": 5,
+      "episode": 17,
+      "title": "Itty Bitty Ditty Committee"
+    },
+    {
+      "season": 5,
+      "episode": 18,
+      "title": "Eat, Spray, Linda"
+    },
+    {
+      "season": 5,
+      "episode": 19,
+      "title": "Housetrap"
+    },
+    {
+      "season": 5,
+      "episode": 20,
+      "title": "Hawk & Chick"
+    },
+    {
+      "season": 5,
+      "episode": 21,
+      "title": "The Oeder Games"
+    },
+    {
+      "season": 6,
+      "episode": 1,
+      "title": "Sliding Bobs"
+    },
+    {
+      "season": 6,
+      "episode": 2,
+      "title": "The Land Ship"
+    },
+    {
+      "season": 6,
+      "episode": 3,
+      "title": "The Hauntening"
+    },
+    {
+      "season": 6,
+      "episode": 4,
+      "title": "Gayle Makin' Bob Sled"
+    },
+    {
+      "season": 6,
+      "episode": 5,
+      "title": "Nice-Capades"
+    },
+    {
+      "season": 6,
+      "episode": 6,
+      "title": "The Cook, the Steve, the Gayle, & Her Lover"
+    },
+    {
+      "season": 6,
+      "episode": 7,
+      "title": "The Gene and Courtney Show"
+    },
+    {
+      "season": 6,
+      "episode": 8,
+      "title": "Sexy Dance Healing"
+    },
+    {
+      "season": 6,
+      "episode": 9,
+      "title": "Sacred Couch"
+    },
+    {
+      "season": 6,
+      "episode": 10,
+      "title": "Lice Things Are Lice"
+    },
+    {
+      "season": 6,
+      "episode": 11,
+      "title": "House of 1000 Bounces"
+    },
+    {
+      "season": 6,
+      "episode": 12,
+      "title": "Stand by Gene"
+    },
+    {
+      "season": 6,
+      "episode": 13,
+      "title": "Wag the Hog"
+    },
+    {
+      "season": 6,
+      "episode": 14,
+      "title": "The Hormone-iums"
+    },
+    {
+      "season": 6,
+      "episode": 15,
+      "title": "Pro Tiki / Con Tiki"
+    },
+    {
+      "season": 6,
+      "episode": 16,
+      "title": "Bye Bye Boo Boo"
+    },
+    {
+      "season": 6,
+      "episode": 17,
+      "title": "The Horse Rider-er"
+    },
+    {
+      "season": 6,
+      "episode": 18,
+      "title": "Secret Admiral-irer"
+    },
+    {
+      "season": 6,
+      "episode": 19,
+      "title": "Glued: Where's My Bob"
+    },
+    {
+      "season": 7,
+      "episode": 1,
+      "title": "Flu-ouise"
+    },
+    {
+      "season": 7,
+      "episode": 2,
+      "title": "Sea Me Now"
+    },
+    {
+      "season": 7,
+      "episode": 3,
+      "title": "Teen-a-Witch"
+    },
+    {
+      "season": 7,
+      "episode": 4,
+      "title": "They Serve Horses, Don't They?"
+    },
+    {
+      "season": 7,
+      "episode": 5,
+      "title": "Large Brother, Where Fart Thou?"
+    },
+    {
+      "season": 7,
+      "episode": 6,
+      "title": "The Quirk-ducers"
+    },
+    {
+      "season": 7,
+      "episode": 7,
+      "title": "The Last Gingerbread House on the Left"
+    },
+    {
+      "season": 7,
+      "episode": 8,
+      "title": "Ex MachTina"
+    },
+    {
+      "season": 7,
+      "episode": 9,
+      "title": "Bob Actually"
+    },
+    {
+      "season": 7,
+      "episode": 10,
+      "title": "There's No Business Like Mr. Business Business"
+    },
+    {
+      "season": 7,
+      "episode": 11,
+      "title": "A Few 'Gurt Men"
+    },
+    {
+      "season": 7,
+      "episode": 12,
+      "title": "Like Gene for Chocolate"
+    },
+    {
+      "season": 7,
+      "episode": 13,
+      "title": "The Grand Mama-Pest Hotel"
+    },
+    {
+      "season": 7,
+      "episode": 14,
+      "title": "Aquaticism"
+    },
+    {
+      "season": 7,
+      "episode": 15,
+      "title": "Ain't Miss Debatin'"
+    },
+    {
+      "season": 7,
+      "episode": 16,
+      "title": "Eggs for Days"
+    },
+    {
+      "season": 7,
+      "episode": 17,
+      "title": "Zero Larp Thirty"
+    },
+    {
+      "season": 7,
+      "episode": 18,
+      "title": "The Laser-inth"
+    },
+    {
+      "season": 7,
+      "episode": 19,
+      "title": "Thelma & Louise Except Thelma is Linda"
+    },
+    {
+      "season": 7,
+      "episode": 20,
+      "title": "Mom, Lies and Videotapes"
+    },
+    {
+      "season": 7,
+      "episode": 21,
+      "title": "Paraders of the Lost Float"
+    },
+    {
+      "season": 7,
+      "episode": 22,
+      "title": "Into the Mild"
+    },
+    {
+      "season": 8,
+      "episode": 1,
+      "title": "Brunchsquatch"
+    },
+    {
+      "season": 8,
+      "episode": 2,
+      "title": "The Silence of the Louise"
+    },
+    {
+      "season": 8,
+      "episode": 3,
+      "title": "The Wolf of Wharf Street"
+    },
+    {
+      "season": 8,
+      "episode": 4,
+      "title": "Sit Me Baby One More Time"
+    },
+    {
+      "season": 8,
+      "episode": 5,
+      "title": "Thanks-Hoarding"
+    },
+    {
+      "season": 8,
+      "episode": 6,
+      "title": "The Bleakening, Part 1"
+    },
+    {
+      "season": 8,
+      "episode": 7,
+      "title": "The Bleakening, Part 2"
+    },
+    {
+      "season": 8,
+      "episode": 8,
+      "title": "V for Valentine-detta"
+    },
+    {
+      "season": 8,
+      "episode": 9,
+      "title": "Y Tu Ga-Ga Tambien"
+    },
+    {
+      "season": 8,
+      "episode": 10,
+      "title": "The Secret Ceramics Room of Secrets"
+    },
+    {
+      "season": 8,
+      "episode": 11,
+      "title": "Sleeping with the Frenemy"
+    },
+    {
+      "season": 8,
+      "episode": 12,
+      "title": "The Hurt Soccer"
+    },
+    {
+      "season": 8,
+      "episode": 13,
+      "title": "Cheer Up Sleepy Gene"
+    },
+    {
+      "season": 8,
+      "episode": 14,
+      "title": "The Trouble with Doubles"
+    },
+    {
+      "season": 8,
+      "episode": 15,
+      "title": "Go Tina on the Mountain"
+    },
+    {
+      "season": 8,
+      "episode": 16,
+      "title": "Are You There Bob? It's Me, Birthday"
+    },
+    {
+      "season": 8,
+      "episode": 17,
+      "title": "Boywatch"
+    },
+    {
+      "season": 8,
+      "episode": 18,
+      "title": "As I Walk Through the Alley of the Shadow of Ramps"
+    },
+    {
+      "season": 8,
+      "episode": 19,
+      "title": "Mo Mommy Mo Problems"
+    },
+    {
+      "season": 8,
+      "episode": 20,
+      "title": "Mission Impos-slug-ble"
+    },
+    {
+      "season": 8,
+      "episode": 21,
+      "title": "Something Old, Something New, Something Bob Caters for You"
+    },
+    {
+      "season": 9,
+      "episode": 1,
+      "title": "Just One of the Boyz 4 Now for Now"
+    },
+    {
+      "season": 9,
+      "episode": 2,
+      "title": "The Taking of Funtime One Two Three"
+    },
+    {
+      "season": 9,
+      "episode": 3,
+      "title": "Tweentrepreneurs"
+    },
+    {
+      "season": 9,
+      "episode": 4,
+      "title": "Nightmare on Ocean Avenue Street"
+    },
+    {
+      "season": 9,
+      "episode": 5,
+      "title": "Live and Let Fly"
+    },
+    {
+      "season": 9,
+      "episode": 6,
+      "title": "Bobby Driver"
+    },
+    {
+      "season": 9,
+      "episode": 7,
+      "title": "I Bob Your Pardon"
+    },
+    {
+      "season": 9,
+      "episode": 8,
+      "title": "Roller? I Hardly Knew Her!"
+    },
+    {
+      "season": 9,
+      "episode": 9,
+      "title": "UFO No You Didn't"
+    },
+    {
+      "season": 9,
+      "episode": 10,
+      "title": "Better Off Sled"
+    },
+    {
+      "season": 9,
+      "episode": 11,
+      "title": "Lorenzo's Oil? No, Linda's"
+    },
+    {
+      "season": 9,
+      "episode": 12,
+      "title": "The Helen Hunt"
+    },
+    {
+      "season": 9,
+      "episode": 13,
+      "title": "Bed, Bob and Beyond"
+    },
+    {
+      "season": 9,
+      "episode": 14,
+      "title": "Every Which Way But Goose"
+    },
+    {
+      "season": 9,
+      "episode": 15,
+      "title": "The Fresh Princ-ipal"
+    },
+    {
+      "season": 9,
+      "episode": 16,
+      "title": "Roamin' Bob-iday"
+    },
+    {
+      "season": 9,
+      "episode": 17,
+      "title": "What About Blob?"
+    },
+    {
+      "season": 9,
+      "episode": 18,
+      "title": "If You Love It So Much, Why Don't You Marionette?"
+    },
+    {
+      "season": 9,
+      "episode": 19,
+      "title": "Long Time Listener, First Time Bob"
+    },
+    {
+      "season": 9,
+      "episode": 20,
+      "title": "The Gene Mile"
+    },
+    {
+      "season": 9,
+      "episode": 21,
+      "title": "P.T.A. It Ain't So"
+    },
+    {
+      "season": 9,
+      "episode": 22,
+      "title": "Yes Without My Zeke"
+    },
+    {
+      "season": 10,
+      "episode": 1,
+      "title": "The Ring (But Not Scary)"
+    },
+    {
+      "season": 10,
+      "episode": 2,
+      "title": "Boys Just Wanna Have Fungus"
+    },
+    {
+      "season": 10,
+      "episode": 3,
+      "title": "Motor, She Boat"
+    },
+    {
+      "season": 10,
+      "episode": 4,
+      "title": "Pig Trouble in Little Tina"
+    },
+    {
+      "season": 10,
+      "episode": 5,
+      "title": "Legends of the Mall"
+    },
+    {
+      "season": 10,
+      "episode": 6,
+      "title": "The Hawkening: Look Who's Hawking Now"
+    },
+    {
+      "season": 10,
+      "episode": 7,
+      "title": "Land of the Loft"
+    },
+    {
+      "season": 10,
+      "episode": 8,
+      "title": "Now We're Not Cooking with Gas"
+    },
+    {
+      "season": 10,
+      "episode": 9,
+      "title": "All That Gene"
+    },
+    {
+      "season": 10,
+      "episode": 10,
+      "title": "Have Yourself a Maily Linda Christmas"
+    },
+    {
+      "season": 10,
+      "episode": 11,
+      "title": "Drumforgiven"
+    },
+    {
+      "season": 10,
+      "episode": 12,
+      "title": "A Fish Called Tina"
+    },
+    {
+      "season": 10,
+      "episode": 13,
+      "title": "Three Girls and a Little Wharfy"
+    },
+    {
+      "season": 10,
+      "episode": 14,
+      "title": "Wag the Song"
+    },
+    {
+      "season": 10,
+      "episode": 15,
+      "title": "Yurty Rotten Scoundrels"
+    },
+    {
+      "season": 10,
+      "episode": 16,
+      "title": "Flat-Top O' the Morning to Ya"
+    },
+    {
+      "season": 10,
+      "episode": 17,
+      "title": "Just the Trip"
+    },
+    {
+      "season": 10,
+      "episode": 18,
+      "title": "Tappy Tappy Tappy Tap Tap Tap"
+    },
+    {
+      "season": 10,
+      "episode": 19,
+      "title": "The Handyman Can"
+    },
+    {
+      "season": 10,
+      "episode": 20,
+      "title": "Poops!... I Didn't Do It Again"
+    },
+    {
+      "season": 10,
+      "episode": 21,
+      "title": "Local She-ro"
+    },
+    {
+      "season": 10,
+      "episode": 22,
+      "title": "Prank You for Being a Friend"
+    },
+    {
+      "season": 11,
+      "episode": 1,
+      "title": "Dream a Little Bob of Bob"
+    },
+    {
+      "season": 11,
+      "episode": 2,
+      "title": "Worms of In-rear-ment"
+    },
+    {
+      "season": 11,
+      "episode": 3,
+      "title": "Copa-bob-bana"
+    },
+    {
+      "season": 11,
+      "episode": 4,
+      "title": "Heartbreak Hotel-oween"
+    },
+    {
+      "season": 11,
+      "episode": 5,
+      "title": "Fast Time Capsules at Wagstaff School"
+    },
+    {
+      "season": 11,
+      "episode": 6,
+      "title": "Bob Belcher and the Terrible, Horrible, No Good, Very Bad Kids"
+    },
+    {
+      "season": 11,
+      "episode": 7,
+      "title": "Diarrhea of a Poopy Kid"
+    },
+    {
+      "season": 11,
+      "episode": 8,
+      "title": "The Terminalator II: Terminals of Endearment"
+    },
+    {
+      "season": 11,
+      "episode": 9,
+      "title": "Mommy Boy"
+    },
+    {
+      "season": 11,
+      "episode": 10,
+      "title": "Yachty or Nice"
+    },
+    {
+      "season": 11,
+      "episode": 11,
+      "title": "Romancing the Beef"
+    },
+    {
+      "season": 11,
+      "episode": 12,
+      "title": "Die Card, or Card Trying"
+    },
+    {
+      "season": 11,
+      "episode": 13,
+      "title": "An Incon-wheelie-ent Truth"
+    },
+    {
+      "season": 11,
+      "episode": 14,
+      "title": "Mr. Lonely Farts"
+    },
+    {
+      "season": 11,
+      "episode": 15,
+      "title": "Sheshank Redumption"
+    },
+    {
+      "season": 11,
+      "episode": 16,
+      "title": "Y Tu Tina También"
+    },
+    {
+      "season": 11,
+      "episode": 17,
+      "title": "Fingers-loose"
+    },
+    {
+      "season": 11,
+      "episode": 18,
+      "title": "Some Kind of Fender Benderful"
+    },
+    {
+      "season": 11,
+      "episode": 19,
+      "title": "Bridge Over Troubled Rudy"
+    },
+    {
+      "season": 11,
+      "episode": 20,
+      "title": "Steal Magazine-olias"
+    },
+    {
+      "season": 11,
+      "episode": 21,
+      "title": "Tell Me Dumb Thing Good"
+    },
+    {
+      "season": 11,
+      "episode": 22,
+      "title": "Vampire Disco Death Dance"
+    },
+    {
+      "season": 12,
+      "episode": 1,
+      "title": "Manic Pixie Crap Show"
+    },
+    {
+      "season": 12,
+      "episode": 2,
+      "title": "Crystal Mess"
+    },
+    {
+      "season": 12,
+      "episode": 3,
+      "title": "The Pumpkinening"
+    },
+    {
+      "season": 12,
+      "episode": 4,
+      "title": "Driving Big Dummy"
+    },
+    {
+      "season": 12,
+      "episode": 5,
+      "title": "Seven-tween Again"
+    },
+    {
+      "season": 12,
+      "episode": 6,
+      "title": "Beach, Please"
+    },
+    {
+      "season": 12,
+      "episode": 7,
+      "title": "Loft in Bedslation"
+    },
+    {
+      "season": 12,
+      "episode": 8,
+      "title": "Stuck in the Kitchen with You"
+    },
+    {
+      "season": 12,
+      "episode": 9,
+      "title": "FOMO You Didn't"
+    },
+    {
+      "season": 12,
+      "episode": 10,
+      "title": "Gene's Christmas Break"
+    },
+    {
+      "season": 12,
+      "episode": 11,
+      "title": "Touch of Eval(uations)"
+    },
+    {
+      "season": 12,
+      "episode": 12,
+      "title": "Ferry on My Wayward Bob and Linda"
+    },
+    {
+      "season": 12,
+      "episode": 13,
+      "title": "Frigate Me Knot"
+    },
+    {
+      "season": 12,
+      "episode": 14,
+      "title": "Video Killed the Gene-io Star"
+    },
+    {
+      "season": 12,
+      "episode": 15,
+      "title": "Ancient Misbehavin"
+    },
+    {
+      "season": 12,
+      "episode": 16,
+      "title": "Interview with a Pop-pop-pire"
+    },
+    {
+      "season": 12,
+      "episode": 17,
+      "title": "The Spider House Rules"
+    },
+    {
+      "season": 12,
+      "episode": 18,
+      "title": "Clear and Present Ginger"
+    },
+    {
+      "season": 12,
+      "episode": 19,
+      "title": "A-Sprout a Boy"
+    },
+    {
+      "season": 12,
+      "episode": 20,
+      "title": "Sauce Side Story"
+    },
+    {
+      "season": 12,
+      "episode": 21,
+      "title": "Some Like It Bot Part 1: Eighth Grade Runner"
+    },
+    {
+      "season": 12,
+      "episode": 22,
+      "title": "Some Like It Bot Part 2: Judge-bot Day"
+    },
+    {
+      "season": 13,
+      "episode": 1,
+      "title": "To Bob, or Not to Bob"
+    },
+    {
+      "season": 13,
+      "episode": 2,
+      "title": "The Reeky Lake Show"
+    },
+    {
+      "season": 13,
+      "episode": 3,
+      "title": "What About Job?"
+    },
+    {
+      "season": 13,
+      "episode": 4,
+      "title": "Comet-y of Errors"
+    },
+    {
+      "season": 13,
+      "episode": 5,
+      "title": "So You Stink You Can Dance"
+    },
+    {
+      "season": 13,
+      "episode": 6,
+      "title": "Apple Gore-chard! (But Not Gory)"
+    },
+    {
+      "season": 13,
+      "episode": 7,
+      "title": "Ready Player Gene"
+    },
+    {
+      "season": 13,
+      "episode": 8,
+      "title": "Putts-giving"
+    },
+    {
+      "season": 13,
+      "episode": 9,
+      "title": "Show Mama from the Grave"
+    },
+    {
+      "season": 13,
+      "episode": 10,
+      "title": "The Plight Before Christmas"
+    },
+    {
+      "season": 13,
+      "episode": 11,
+      "title": "Cheaty Cheaty Bang Bang"
+    },
+    {
+      "season": 13,
+      "episode": 12,
+      "title": "Oh Row You Didn't"
+    },
+    {
+      "season": 13,
+      "episode": 13,
+      "title": "Stop! Or My Mom Will Sleuth!"
+    },
+    {
+      "season": 13,
+      "episode": 14,
+      "title": "These Boots Are Made for Stalking"
+    },
+    {
+      "season": 13,
+      "episode": 15,
+      "title": "The Show (And Tell) Must Go On"
+    },
+    {
+      "season": 13,
+      "episode": 16,
+      "title": "What a (April) Fool Believes"
+    },
+    {
+      "season": 13,
+      "episode": 17,
+      "title": "Crows Encounters of the Bird Kind"
+    },
+    {
+      "season": 13,
+      "episode": 18,
+      "title": "Gift Card or Buy Trying"
+    },
+    {
+      "season": 13,
+      "episode": 19,
+      "title": "Crab-solutely Fabulous"
+    },
+    {
+      "season": 13,
+      "episode": 20,
+      "title": "Radio No You Didn't"
+    },
+    {
+      "season": 13,
+      "episode": 21,
+      "title": "Mother Author Laser Pointer"
+    },
+    {
+      "season": 13,
+      "episode": 22,
+      "title": "Amelia"
+    },
+    {
+      "season": 14,
+      "episode": 1,
+      "title": "Fight at the Not Okay Chore-ral"
+    },
+    {
+      "season": 14,
+      "episode": 2,
+      "title": "The Amazing Rudy"
+    },
+    {
+      "season": 14,
+      "episode": 3,
+      "title": "The Pickleorette"
+    },
+    {
+      "season": 14,
+      "episode": 4,
+      "title": "Running Down a Gene"
+    },
+    {
+      "season": 14,
+      "episode": 5,
+      "title": "Bully-ieve It or Not"
+    },
+    {
+      "season": 14,
+      "episode": 6,
+      "title": "Escape from Which Island?"
+    },
+    {
+      "season": 14,
+      "episode": 7,
+      "title": "The (Raccoon) King and I"
+    },
+    {
+      "season": 14,
+      "episode": 8,
+      "title": "Wharf, Me Worry?"
+    },
+    {
+      "season": 14,
+      "episode": 9,
+      "title": "Fraud of the Dead: Docu-pocalypse"
+    },
+    {
+      "season": 14,
+      "episode": 10,
+      "title": "The Nightmare 2 Days Before Christmas"
+    },
+    {
+      "season": 14,
+      "episode": 11,
+      "title": "Mission Impossi-Bob"
+    },
+    {
+      "season": 14,
+      "episode": 12,
+      "title": "Jade in the Shade"
+    },
+    {
+      "season": 14,
+      "episode": 13,
+      "title": "Butt Sweat and Fears"
+    },
+    {
+      "season": 14,
+      "episode": 14,
+      "title": "The Big Stieblitzki"
+    },
+    {
+      "season": 14,
+      "episode": 15,
+      "title": "The Right Tough Stuff"
+    },
+    {
+      "season": 14,
+      "episode": 16,
+      "title": "To Catch a Beef"
+    },
+    {
+      "season": 15,
+      "episode": 1,
+      "title": "The Tina Table: The Tables Have Tina-Ed"
+    },
+    {
+      "season": 15,
+      "episode": 2,
+      "title": "Saving Favorite Drive-In"
+    },
+    {
+      "season": 15,
+      "episode": 3,
+      "title": "Colon-ly the Dronely"
+    },
+    {
+      "season": 15,
+      "episode": 4,
+      "title": "For Whom the Doll Toes"
+    },
+    {
+      "season": 15,
+      "episode": 5,
+      "title": "Don't Stop Be-Cheesin"
+    },
+    {
+      "season": 15,
+      "episode": 6,
+      "title": "Hope N' Mic Night"
+    },
+    {
+      "season": 15,
+      "episode": 7,
+      "title": "Boogie Days"
+    },
+    {
+      "season": 15,
+      "episode": 8,
+      "title": "They Slug Horses, Don't They?"
+    },
+    {
+      "season": 15,
+      "episode": 9,
+      "title": "Dog Christmas Day After Afternoon"
+    },
+    {
+      "season": 15,
+      "episode": 10,
+      "title": "Advice Things Are Ad-nice"
+    },
+    {
+      "season": 15,
+      "episode": 11,
+      "title": "Mr. Fischoeder's Opus"
+    },
+    {
+      "season": 15,
+      "episode": 12,
+      "title": "Like a Candle in the Gym"
+    },
+    {
+      "season": 15,
+      "episode": 13,
+      "title": "Snackface"
+    },
+    {
+      "season": 15,
+      "episode": 14,
+      "title": "The Place Beyond the Pinecones"
+    },
+    {
+      "season": 15,
+      "episode": 15,
+      "title": "The Lost City of Atlantic"
+    },
+    {
+      "season": 15,
+      "episode": 16,
+      "title": "The Shell Game"
+    },
+    {
+      "season": 15,
+      "episode": 17,
+      "title": "Wild Steal-ions"
+    },
+    {
+      "season": 15,
+      "episode": 18,
+      "title": "Don't Worry, Be Hoopy"
+    },
+    {
+      "season": 15,
+      "episode": 19,
+      "title": "The Dead Bo-ats Society"
+    },
+    {
+      "season": 15,
+      "episode": 20,
+      "title": "Dad-urday Kite Fever"
+    },
+    {
+      "season": 15,
+      "episode": 21,
+      "title": "Mr. Safebody"
+    },
+    {
+      "season": 15,
+      "episode": 22,
+      "title": "Insomnibob"
+    },
+    {
+      "season": 16,
+      "episode": 1,
+      "title": "Grand Pre-Pre-Pre-Opening"
+    },
+    {
+      "season": 16,
+      "episode": 2,
+      "title": "'Til Death Do Us Art"
+    },
+    {
+      "season": 16,
+      "episode": 3,
+      "title": "The Twinnening"
+    },
+    {
+      "season": 16,
+      "episode": 4,
+      "title": "The Skids in the Hall"
+    },
+    {
+      "season": 16,
+      "episode": 5,
+      "title": "The Secret Guardin'"
+    },
+    {
+      "season": 16,
+      "episode": 6,
+      "title": "Get Her to the Zeke"
+    },
+    {
+      "season": 16,
+      "episode": 7,
+      "title": "Tube for Tina"
+    },
+    {
+      "season": 16,
+      "episode": 8,
+      "title": "Les Lizárdables"
+    },
+    {
+      "season": 16,
+      "episode": 9,
+      "title": "It's a Stunterful Life"
+    },
+    {
+      "season": 16,
+      "episode": 10,
+      "title": "Heist Things Are Heist"
+    },
+    {
+      "season": 16,
+      "episode": 11,
+      "title": "The Keyboard Kid"
+    },
+    {
+      "season": 16,
+      "episode": 12,
+      "title": "Children of the Carn"
+    },
+    {
+      "season": 16,
+      "episode": 13,
+      "title": "Driving Miss Ragey"
+    },
+    {
+      "season": 16,
+      "episode": 14,
+      "title": "Stuck in the Middle with Hu(go)"
+    },
+    {
+      "season": 16,
+      "episode": 15,
+      "title": "Smellbound"
+    }
+  ]
+}

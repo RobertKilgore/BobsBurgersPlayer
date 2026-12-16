@@ -1,0 +1,217 @@
+import random
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from player.episodes import Episode
+from player.mpv_player import MpvPlayback
+from player.state import PlaybackState, PlaybackStateStore
+
+
+class FakeMpv:
+    def __init__(self):
+        self.events = {}
+        self.observers = {}
+        self.key_bindings = {}
+        self.played_paths = []
+        self.played_titles = []
+        self.osd_messages = []
+        self.seek_calls = []
+        self.pause = False
+        self.volume = 50
+        self.speed = 1.0
+        self.playback_position = 0.0
+        self.terminated = False
+
+    def event_callback(self, event_name):
+        def register(callback):
+            self.events[event_name] = callback
+            return callback
+
+        return register
+
+    def property_observer(self, property_name):
+        def register(callback):
+            self.observers[property_name] = callback
+            return callback
+
+        return register
+
+    def on_key_press(self, key):
+        def register(callback):
+            self.key_bindings[key] = callback
+            return callback
+
+        return register
+
+    def play(self, path, title=None):
+        self.played_paths.append(path)
+        self.played_titles.append(title)
+
+    def show_text(self, text, duration_ms=4000):
+        self.osd_messages.append((text, duration_ms))
+
+    def get_time_position(self):
+        return self.playback_position
+
+    def seek(self, position, reference, precision):
+        self.seek_calls.append((position, reference, precision))
+
+    def terminate(self):
+        self.terminated = True
+
+    def emit_eof(self):
+        event_data = SimpleNamespace(reason=0, EOF=0)
+        self.events["end-file"](SimpleNamespace(data=event_data))
+
+    def emit_file_loaded(self):
+        self.events["file-loaded"](SimpleNamespace(data=None))
+
+
+def make_episodes(count):
+    return [Episode(f"S01E{number:02}.mp4", f"Episode {number}", 1, number) for number in range(1, count + 1)]
+
+
+class MpvPlaybackTests(unittest.TestCase):
+    def make_runtime(self, temporary_directory, count=3, state=None):
+        root = Path(temporary_directory)
+        episodes = make_episodes(count)
+        for episode in episodes:
+            (root / episode.path).write_bytes(b"video")
+        store = PlaybackStateStore(root / "state.json")
+        if state is not None:
+            store.save(state)
+        backend = FakeMpv()
+        runtime = MpvPlayback(episodes, root, store, backend, clock=lambda: 100.0)
+        return runtime, backend, store, episodes
+
+    def test_start_plays_first_episode_and_eof_advances(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
+
+            self.assertEqual(runtime.start(), episodes[0])
+            backend.emit_file_loaded()
+            self.assertEqual(backend.played_titles[0], "S01E01: Episode 1")
+            self.assertEqual(backend.osd_messages[0], ("NOW PLAYING\nS01E01: Episode 1", 4500))
+            self.assertEqual(runtime.next_episode(), episodes[1])
+            backend.emit_eof()
+
+            self.assertEqual(runtime.current_episode, episodes[2])
+            self.assertEqual(len(backend.played_paths), 3)
+
+    def test_restores_episode_and_seeks_to_saved_position(self):
+        episodes = make_episodes(3)
+        saved = PlaybackState(
+            current_episode_path=episodes[1].path,
+            position_seconds=64.25,
+            history_paths=(episodes[0].path, episodes[1].path),
+            history_index=1,
+        )
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, _episodes = self.make_runtime(
+                temporary_directory,
+                state=saved,
+            )
+            runtime.start()
+            backend.emit_file_loaded()
+
+            self.assertEqual(runtime.current_episode, episodes[1])
+            self.assertEqual(backend.seek_calls, [(64.25, "absolute", "exact")])
+            self.assertEqual(backend.osd_messages[0], ("NOW PLAYING\nS01E02: Episode 2", 4500))
+
+    def test_previous_restarts_current_episode_when_more_than_five_seconds_in(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
+            runtime.start()
+            runtime.next_episode()
+            backend.playback_position = 5.01
+
+            selected = runtime.previous_episode()
+
+            self.assertEqual(selected, episodes[1])
+            self.assertEqual(runtime.current_episode, episodes[1])
+            self.assertEqual(Path(backend.played_paths[-1]).name, episodes[1].path)
+            self.assertEqual(runtime._position_seconds, 0.0)
+            self.assertEqual(runtime.controller.history, (episodes[0], episodes[1]))
+
+    def test_previous_goes_back_in_history_at_exactly_five_seconds(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
+            runtime.start()
+            runtime.next_episode()
+            backend.playback_position = 5.0
+
+            selected = runtime.previous_episode()
+
+            self.assertEqual(selected, episodes[0])
+            self.assertEqual(runtime.current_episode, episodes[0])
+
+    def test_time_observer_persists_position_and_close_terminates(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, store, episodes = self.make_runtime(temporary_directory)
+            runtime.start()
+            backend.observers["time-pos"]("time-pos", 18.75)
+            runtime.close()
+
+            self.assertTrue(backend.terminated)
+            self.assertEqual(store.load().current_episode_path, episodes[0].path)
+            self.assertEqual(store.load().position_seconds, 18.75)
+
+    def test_transport_controls_and_volume_are_clamped(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, _episodes = self.make_runtime(temporary_directory)
+
+            self.assertTrue(runtime.toggle_pause())
+            self.assertEqual(runtime.set_volume(130), 100)
+            self.assertEqual(runtime.adjust_volume(-150), 0)
+            self.assertTrue(runtime.toggle_shuffle())
+            self.assertEqual(backend.osd_messages[-1], ("SHUFFLE ON", 2500))
+            self.assertFalse(runtime.toggle_shuffle())
+            self.assertEqual(backend.osd_messages[-1], ("SHUFFLE OFF", 2500))
+            runtime.close()
+
+            self.assertTrue(backend.pause)
+            self.assertEqual(backend.volume, 0)
+
+    def test_debug_controls_seek_thirty_seconds_and_toggle_ten_x(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, _episodes = self.make_runtime(temporary_directory)
+
+            runtime.skip_forward_30()
+            self.assertEqual(backend.seek_calls, [(30, "relative", "keyframes")])
+            self.assertEqual(backend.osd_messages[-1], ("SKIP FORWARD 30 SEC", 1800))
+
+            self.assertTrue(runtime.toggle_10x_speed())
+            self.assertEqual(backend.speed, 10.0)
+            self.assertEqual(backend.osd_messages[-1], ("PLAYBACK SPEED 10X", 1800))
+
+            self.assertFalse(runtime.toggle_10x_speed())
+            self.assertEqual(backend.speed, 1.0)
+            self.assertEqual(backend.osd_messages[-1], ("PLAYBACK SPEED NORMAL", 1800))
+
+    def test_manual_stop_does_not_auto_advance(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
+            runtime.start()
+            backend.events["end-file"](SimpleNamespace(data=SimpleNamespace(reason=2, EOF=0)))
+
+            self.assertEqual(runtime.current_episode, episodes[0])
+            self.assertEqual(len(backend.played_paths), 1)
+
+    def test_missing_mpv_executable_has_actionable_error(self):
+        with self.assertRaisesRegex(RuntimeError, "MPV executable was not found"):
+            MpvPlayback._create_mpv("missing-mpv-executable")
+
+    def test_close_after_mpv_shutdown_still_releases_backend(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, _episodes = self.make_runtime(temporary_directory)
+            runtime._on_shutdown(SimpleNamespace(data=None))
+
+            runtime.close()
+
+            self.assertTrue(backend.terminated)
+
+
+if __name__ == "__main__":
+    unittest.main()

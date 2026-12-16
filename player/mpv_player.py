@@ -1,0 +1,242 @@
+"""MPV playback adapter for the episode-selection controller."""
+
+from __future__ import annotations
+
+import logging
+import math
+import threading
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from player.episodes import Episode, format_episode_label
+from player.mpv_ipc import MpvIpcPlayer
+from player.playback import PlaybackController
+from player.state import PlaybackState, PlaybackStateStore
+
+
+LOGGER = logging.getLogger(__name__)
+STATE_SAVE_INTERVAL_SECONDS = 5.0
+PREVIOUS_RESTART_THRESHOLD_SECONDS = 5.0
+
+
+class MpvPlayback:
+    """Play selected local episodes through python-mpv/libmpv."""
+
+    def __init__(
+        self,
+        episodes: list[Episode],
+        media_directory: str | Path,
+        state_store: PlaybackStateStore,
+        mpv_instance: Any | None = None,
+        mpv_executable: str | Path | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ):
+        self._media_directory = Path(media_directory).expanduser().resolve()
+        self._state_store = state_store
+        self._clock = clock
+        self._lock = threading.RLock()
+        self._shutdown = threading.Event()
+        self._last_save_time = float("-inf")
+        self._position_seconds = 0.0
+        self._pending_seek: float | None = None
+        self._pending_notification: str | None = None
+        self._speed_boost_enabled = False
+        saved_state = state_store.load()
+        self.controller = PlaybackController(episodes, shuffle_enabled=saved_state.shuffle_enabled)
+        self.controller.restore_history(saved_state.history_paths, saved_state.history_index)
+
+        if self.controller.current_episode is None and saved_state.current_episode_path is not None:
+            self.controller.select_episode_path(saved_state.current_episode_path)
+        current = self.controller.current_episode
+        self._position_seconds = (
+            saved_state.position_seconds
+            if current is not None and current.path == saved_state.current_episode_path
+            else 0.0
+        )
+
+        self._mpv = mpv_instance if mpv_instance is not None else self._create_mpv(mpv_executable)
+        self._register_callbacks()
+
+    @staticmethod
+    def _create_mpv(executable: str | Path | None = None) -> MpvIpcPlayer:
+        return MpvIpcPlayer(executable=executable, fullscreen=True)
+
+    def _register_callbacks(self) -> None:
+        self._mpv.event_callback("end-file")(self._on_end_file)
+        self._mpv.event_callback("file-loaded")(self._on_file_loaded)
+        self._mpv.event_callback("shutdown")(self._on_shutdown)
+        self._mpv.property_observer("time-pos")(self._on_time_position)
+        self._mpv.on_key_press("SPACE")(self.toggle_pause)
+        self._mpv.on_key_press("RIGHT")(self.next_episode)
+        self._mpv.on_key_press("LEFT")(self.previous_episode)
+        self._mpv.on_key_press("HOME")(self.first_episode)
+        self._mpv.on_key_press("s")(self.toggle_shuffle)
+        self._mpv.on_key_press("f")(self.skip_forward_30)
+        self._mpv.on_key_press("x")(self.toggle_10x_speed)
+        self._mpv.on_key_press("+")(lambda: self.adjust_volume(5))
+        self._mpv.on_key_press("-")(lambda: self.adjust_volume(-5))
+
+    @property
+    def current_episode(self) -> Episode | None:
+        return self.controller.current_episode
+
+    def start(self) -> Episode | None:
+        """Begin the saved episode, resuming its saved position when possible."""
+
+        with self._lock:
+            episode = self.controller.current_episode or self.controller.start()
+            if episode is not None:
+                self._play_episode(episode, self._position_seconds)
+            return episode
+
+    def next_episode(self) -> Episode | None:
+        with self._lock:
+            episode = self.controller.next_episode()
+            if episode is not None:
+                self._play_episode(episode, 0.0)
+            return episode
+
+    def previous_episode(self) -> Episode | None:
+        with self._lock:
+            current = self.controller.current_episode
+            get_time_position = getattr(self._mpv, "get_time_position", None)
+            if current is not None and callable(get_time_position):
+                position = get_time_position()
+                if isinstance(position, (int, float)) and not isinstance(position, bool) and math.isfinite(position):
+                    self._position_seconds = max(0.0, float(position))
+            if current is not None and self._position_seconds > PREVIOUS_RESTART_THRESHOLD_SECONDS:
+                self._play_episode(current, 0.0)
+                return current
+
+            episode = self.controller.previous_episode()
+            if episode is not None:
+                self._play_episode(episode, 0.0)
+            return episode
+
+    def first_episode(self) -> Episode | None:
+        with self._lock:
+            episode = self.controller.first_episode()
+            if episode is not None:
+                self._play_episode(episode, 0.0)
+            return episode
+
+    def set_shuffle(self, enabled: bool) -> Episode | None:
+        with self._lock:
+            changed = enabled != self.controller.shuffle_enabled
+            episode = self.controller.set_shuffle(enabled)
+            if changed:
+                status = "SHUFFLE ON" if enabled else "SHUFFLE OFF"
+                self._mpv.show_text(status, duration_ms=2500)
+            self._save_state(force=True)
+            return episode
+
+    def toggle_shuffle(self) -> bool:
+        enabled = not self.controller.shuffle_enabled
+        self.set_shuffle(enabled)
+        return enabled
+
+    def skip_forward_30(self) -> None:
+        """Seek forward thirty seconds for playback debugging."""
+
+        self._mpv.seek(30, "relative", "keyframes")
+        self._mpv.show_text("SKIP FORWARD 30 SEC", duration_ms=1800)
+
+    def toggle_10x_speed(self) -> bool:
+        """Toggle between normal speed and 10x playback for debugging."""
+
+        self._speed_boost_enabled = not self._speed_boost_enabled
+        self._mpv.speed = 10.0 if self._speed_boost_enabled else 1.0
+        message = "PLAYBACK SPEED 10X" if self._speed_boost_enabled else "PLAYBACK SPEED NORMAL"
+        self._mpv.show_text(message, duration_ms=1800)
+        return self._speed_boost_enabled
+
+    def toggle_pause(self) -> bool:
+        with self._lock:
+            paused = not bool(self._mpv.pause)
+            self._mpv.pause = paused
+            self._save_state(force=True)
+            return paused
+
+    def set_volume(self, volume: float) -> float:
+        if isinstance(volume, bool) or not isinstance(volume, (int, float)) or not math.isfinite(volume):
+            raise ValueError("volume must be a finite number")
+        value = max(0.0, min(100.0, float(volume)))
+        with self._lock:
+            self._mpv.volume = value
+        return value
+
+    def adjust_volume(self, amount: float) -> float:
+        return self.set_volume(float(self._mpv.volume) + amount)
+
+    def wait_for_shutdown(self) -> None:
+        """Block until MPV shuts down or the application closes the adapter."""
+
+        self._shutdown.wait()
+
+    def close(self) -> None:
+        """Save the latest position and terminate MPV cleanly."""
+
+        with self._lock:
+            self._save_state(force=True)
+            self._shutdown.set()
+            self._mpv.terminate()
+
+    def _play_episode(self, episode: Episode, start_position: float) -> None:
+        media_path = (self._media_directory / Path(episode.path)).resolve()
+        if not media_path.is_relative_to(self._media_directory):
+            raise ValueError(f"episode path escapes media directory: {episode.path}")
+        if not media_path.is_file():
+            raise FileNotFoundError(f"episode file is missing: {media_path}")
+        self._position_seconds = max(0.0, start_position)
+        self._pending_seek = self._position_seconds if self._position_seconds > 0 else None
+        episode_label = format_episode_label(episode)
+        self._pending_notification = f"NOW PLAYING\n{episode_label}"
+        self._mpv.play(str(media_path), title=episode_label)
+        self._save_state(force=True)
+
+    def _on_file_loaded(self, _event: Any) -> None:
+        with self._lock:
+            if self._pending_seek is not None:
+                self._mpv.seek(self._pending_seek, "absolute", "exact")
+                self._pending_seek = None
+            if self._pending_notification is not None:
+                self._mpv.show_text(self._pending_notification, duration_ms=4500)
+                self._pending_notification = None
+
+    def _on_end_file(self, event: Any) -> None:
+        event_data = getattr(event, "data", None)
+        if event_data is None or getattr(event_data, "reason", None) not in (
+            getattr(event_data, "EOF", 0),
+            "eof",
+            0,
+        ):
+            return
+        LOGGER.info("Episode finished; advancing to the next episode")
+        self.next_episode()
+
+    def _on_time_position(self, _name: str, value: Any) -> None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            return
+        with self._lock:
+            self._position_seconds = max(0.0, float(value))
+            self._save_state(force=False)
+
+    def _on_shutdown(self, _event: Any) -> None:
+        self._shutdown.set()
+
+    def _save_state(self, force: bool) -> None:
+        now = self._clock()
+        if not force and now - self._last_save_time < STATE_SAVE_INTERVAL_SECONDS:
+            return
+        history = self.controller.history
+        state = PlaybackState(
+            current_episode_path=self.controller.current_episode.path if self.controller.current_episode else None,
+            position_seconds=self._position_seconds,
+            shuffle_enabled=self.controller.shuffle_enabled,
+            history_paths=tuple(episode.path for episode in history),
+            history_index=self.controller.history_index,
+        )
+        self._state_store.save(state)
+        self._last_save_time = now
