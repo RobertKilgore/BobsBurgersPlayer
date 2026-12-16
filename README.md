@@ -43,6 +43,34 @@ Keyboard controls: Space pauses/resumes, Right advances, Left returns to the pre
 
 `PlaybackController` in `player.playback` owns chronology, shuffle and navigation history. `MpvPlayback` in `player.mpv_player` handles MPV events and transport, while `player.state` saves resume position and navigation state atomically. Shuffle does not repeat an episode until its current shuffled bag is exhausted.
 
+## Editing kill switch
+
+Press `q` or `Escape` during playback to stop MPV cleanly and enter editing mode. The app writes `data/editing_mode.marker`; the appliance supervisor detects this marker and stays idle instead of restarting playback.
+
+### Windows
+
+Stop MPV and then remove the marker with:
+
+```powershell
+Remove-Item -Force "data\editing_mode.marker" -ErrorAction SilentlyContinue
+```
+
+Restart playback with:
+
+```powershell
+python -m player.app "D:\Media\Bobs Burgers"
+```
+
+### Debian appliance
+
+Stop the supervisor, remove the marker, and resume:
+
+```bash
+sudo systemctl stop bobs-burgers.service
+rm -f /opt/bobs-burgers/data/editing_mode.marker
+sudo systemctl start bobs-burgers.service
+```
+
 ## Tests
 
 ```powershell

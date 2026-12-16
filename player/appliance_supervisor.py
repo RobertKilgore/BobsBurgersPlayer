@@ -13,6 +13,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SETTINGS_PATH = PROJECT_ROOT / "data" / "appliance_settings.json"
+EDITING_MARKER = PROJECT_ROOT / "data" / "editing_mode.marker"
 RETRY_SECONDS = 3.0
 
 
@@ -24,11 +25,19 @@ def read_settings() -> dict:
         return {}
 
 
+def editing_mode_active(marker_path: Path = EDITING_MARKER) -> bool:
+    return marker_path.is_file()
+
+
 def main() -> int:
     logging.basicConfig(level=logging.CRITICAL)
     os.chdir(PROJECT_ROOT)
 
     while True:
+        if editing_mode_active():
+            time.sleep(RETRY_SECONDS)
+            continue
+
         settings = read_settings()
         media_directory = settings.get("media_directory")
         library = settings.get("library")

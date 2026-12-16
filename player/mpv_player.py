@@ -19,6 +19,8 @@ from player.state import PlaybackState, PlaybackStateStore
 LOGGER = logging.getLogger(__name__)
 STATE_SAVE_INTERVAL_SECONDS = 5.0
 PREVIOUS_RESTART_THRESHOLD_SECONDS = 5.0
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_EDITING_MARKER = PROJECT_ROOT / "data" / "editing_mode.marker"
 
 
 class MpvPlayback:
@@ -31,6 +33,7 @@ class MpvPlayback:
         state_store: PlaybackStateStore,
         mpv_instance: Any | None = None,
         mpv_executable: str | Path | None = None,
+        editing_marker_path: str | Path | None = None,
         clock: Callable[[], float] = time.monotonic,
     ):
         self._media_directory = Path(media_directory).expanduser().resolve()
@@ -43,6 +46,7 @@ class MpvPlayback:
         self._pending_seek: float | None = None
         self._pending_notification: str | None = None
         self._speed_boost_enabled = False
+        self._editing_marker_path = Path(editing_marker_path) if editing_marker_path is not None else DEFAULT_EDITING_MARKER
         saved_state = state_store.load()
         self.controller = PlaybackController(episodes, shuffle_enabled=saved_state.shuffle_enabled)
         self.controller.restore_history(saved_state.history_paths, saved_state.history_index)
@@ -75,6 +79,8 @@ class MpvPlayback:
         self._mpv.on_key_press("s")(self.toggle_shuffle)
         self._mpv.on_key_press("f")(self.skip_forward_30)
         self._mpv.on_key_press("x")(self.toggle_10x_speed)
+        self._mpv.on_key_press("q")(self.enter_editing_mode)
+        self._mpv.on_key_press("ESC")(self.enter_editing_mode)
         self._mpv.on_key_press("+")(lambda: self.adjust_volume(5))
         self._mpv.on_key_press("-")(lambda: self.adjust_volume(-5))
 
@@ -240,3 +246,20 @@ class MpvPlayback:
         )
         self._state_store.save(state)
         self._last_save_time = now
+
+    def enter_editing_mode(self) -> bool:
+        """Stop playback and prevent the appliance supervisor from restarting it."""
+
+        with self._lock:
+            try:
+                self._editing_marker_path.parent.mkdir(parents=True, exist_ok=True)
+                self._editing_marker_path.write_text(
+                    "Remove this file to resume Bob's Burgers playback.\n",
+                    encoding="utf-8",
+                )
+            except OSError:
+                LOGGER.exception("Could not create editing mode marker")
+            self._save_state(force=True)
+            self._shutdown.set()
+            self._mpv.terminate()
+        return True

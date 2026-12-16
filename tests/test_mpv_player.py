@@ -74,7 +74,7 @@ def make_episodes(count):
 
 
 class MpvPlaybackTests(unittest.TestCase):
-    def make_runtime(self, temporary_directory, count=3, state=None):
+    def make_runtime(self, temporary_directory, count=3, state=None, editing_marker_path=None):
         root = Path(temporary_directory)
         episodes = make_episodes(count)
         for episode in episodes:
@@ -83,7 +83,14 @@ class MpvPlaybackTests(unittest.TestCase):
         if state is not None:
             store.save(state)
         backend = FakeMpv()
-        runtime = MpvPlayback(episodes, root, store, backend, clock=lambda: 100.0)
+        runtime = MpvPlayback(
+            episodes,
+            root,
+            store,
+            backend,
+            editing_marker_path=editing_marker_path,
+            clock=lambda: 100.0,
+        )
         return runtime, backend, store, episodes
 
     def test_start_plays_first_episode_and_eof_advances(self):
@@ -211,6 +218,21 @@ class MpvPlaybackTests(unittest.TestCase):
             runtime.close()
 
             self.assertTrue(backend.terminated)
+
+    def test_enter_editing_mode_creates_marker_and_terminates(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            marker = Path(temporary_directory) / "editing_mode.marker"
+            runtime, backend, store, _episodes = self.make_runtime(
+                temporary_directory,
+                editing_marker_path=marker,
+            )
+            runtime.start()
+
+            self.assertTrue(runtime.enter_editing_mode())
+
+            self.assertTrue(marker.is_file())
+            self.assertTrue(backend.terminated)
+            self.assertIsNotNone(store.load().current_episode_path)
 
 
 if __name__ == "__main__":

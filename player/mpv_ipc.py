@@ -35,7 +35,8 @@ _KEY_MESSAGES = {
     "x": "bbp-speed-toggle",
     "+": "bbp-volume-up",
     "-": "bbp-volume-down",
-    "q": "quit",
+    "q": "bbp-editing-mode",
+    "ESC": "bbp-editing-mode",
 }
 
 
