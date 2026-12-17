@@ -47,6 +47,7 @@ class MpvPlayback:
         self._pending_notification: str | None = None
         self._speed_boost_enabled = False
         self._eof_advance_pending = False
+        self._last_eof_advance_time = float("-inf")
         self._editing_marker_path = Path(editing_marker_path) if editing_marker_path is not None else DEFAULT_EDITING_MARKER
         saved_state = state_store.load()
         self.controller = PlaybackController(episodes, shuffle_enabled=saved_state.shuffle_enabled)
@@ -73,6 +74,7 @@ class MpvPlayback:
         self._mpv.event_callback("file-loaded")(self._on_file_loaded)
         self._mpv.event_callback("shutdown")(self._on_shutdown)
         self._mpv.property_observer("time-pos")(self._on_time_position)
+        self._mpv.property_observer("eof-reached")(self._on_eof_reached)
         self._mpv.on_key_press("SPACE")(self.toggle_pause)
         self._mpv.on_key_press("RIGHT")(self.next_episode)
         self._mpv.on_key_press("LEFT")(self.previous_episode)
@@ -205,7 +207,6 @@ class MpvPlayback:
 
     def _on_file_loaded(self, _event: Any) -> None:
         with self._lock:
-            self._eof_advance_pending = False
             if self._pending_seek is not None:
                 self._mpv.seek(self._pending_seek, "absolute", "exact")
                 self._pending_seek = None
@@ -215,9 +216,10 @@ class MpvPlayback:
 
     def _advance_after_eof(self) -> None:
         with self._lock:
-            if self._eof_advance_pending:
+            now = self._clock()
+            if now - self._last_eof_advance_time < 2.0:
                 return
-            self._eof_advance_pending = True
+            self._last_eof_advance_time = now
             LOGGER.info("Episode finished; advancing to the next episode")
             self.next_episode()
 
@@ -236,6 +238,11 @@ class MpvPlayback:
         with self._lock:
             self._position_seconds = max(0.0, float(value))
             self._save_state(force=False)
+
+    def _on_eof_reached(self, _name: str, value: Any) -> None:
+        if isinstance(value, bool) and value:
+            with self._lock:
+                self._advance_after_eof()
 
     def _on_shutdown(self, _event: Any) -> None:
         self._shutdown.set()

@@ -252,6 +252,17 @@ class MpvPlaybackTests(unittest.TestCase):
 
             self.assertEqual(runtime.current_episode, episodes[1])
 
+    def test_eof_reached_property_advances_episode_once(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
+
+            runtime.start()
+            backend.emit_file_loaded()
+            backend.emit_eof_reached()
+            backend.emit_eof()
+
+            self.assertEqual(runtime.current_episode, episodes[1])
+
 
 if __name__ == "__main__":
     unittest.main()
