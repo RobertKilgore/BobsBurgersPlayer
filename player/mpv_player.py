@@ -73,7 +73,6 @@ class MpvPlayback:
         self._mpv.event_callback("file-loaded")(self._on_file_loaded)
         self._mpv.event_callback("shutdown")(self._on_shutdown)
         self._mpv.property_observer("time-pos")(self._on_time_position)
-        self._mpv.property_observer("eof-reached")(self._on_eof_reached)
         self._mpv.on_key_press("SPACE")(self.toggle_pause)
         self._mpv.on_key_press("RIGHT")(self.next_episode)
         self._mpv.on_key_press("LEFT")(self.previous_episode)
@@ -272,8 +271,3 @@ class MpvPlayback:
             self._shutdown.set()
             self._mpv.terminate()
         return True
-
-    def _on_eof_reached(self, _name: str, value: Any) -> None:
-        """Handle the eof-reached signal from MPV."""
-        if value is True:
-            self._advance_after_eof()

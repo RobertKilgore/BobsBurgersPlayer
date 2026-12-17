@@ -71,6 +71,10 @@ class FakeMpv:
     def emit_eof_reached(self):
         self.observers["eof-reached"]("eof-reached", True)
 
+    def emit_eof_with_reason(self, reason):
+        event_data = SimpleNamespace(reason=reason, EOF="eof")
+        self.events["end-file"](SimpleNamespace(data=event_data))
+
 
 def make_episodes(count):
     return [Episode(f"S01E{number:02}.mp4", f"Episode {number}", 1, number) for number in range(1, count + 1)]
@@ -237,14 +241,14 @@ class MpvPlaybackTests(unittest.TestCase):
             self.assertTrue(backend.terminated)
             self.assertIsNotNone(store.load().current_episode_path)
 
-    def test_eof_reached_property_advances_episode_once(self):
+    def test_linux_eof_end_file_advances_episode_once(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
 
             runtime.start()
             backend.emit_file_loaded()
-            backend.emit_eof_reached()
-            backend.emit_eof()
+            backend.emit_eof_with_reason("eof")
+            backend.emit_eof_with_reason("eof")
 
             self.assertEqual(runtime.current_episode, episodes[1])
 
