@@ -44,12 +44,21 @@ for unit in plymouth-start.service plymouth-quit.service plymouth-quit-wait.serv
   systemctl mask "$unit" >/dev/null 2>&1 || true
 done
 
+systemctl daemon-reload
+systemctl reset-failed bobs-burgers.service 2>/dev/null || true
+systemctl unmask bobs-burgers.service 2>/dev/null || true
 systemctl enable bobs-burgers.service
-systemctl restart bobs-burgers.service
+systemctl start bobs-burgers.service
 update-grub
 
-systemctl stop lightdm 2>/dev/null || true
-loginctl terminate-seat seat0 2>/dev/null || true
-systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
-
-echo "Kiosk mode restarted. MPV and the appliance supervisor will return shortly."
+sleep 2
+if systemctl is-active --quiet bobs-burgers.service && [[ ! -e "$PROJECT/data/editing_mode.marker" ]]; then
+  systemctl stop lightdm 2>/dev/null || true
+  loginctl terminate-seat seat0 2>/dev/null || true
+  systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
+  echo "Kiosk mode restarted. MPV and the appliance supervisor will return shortly."
+else
+  echo "Kiosk service did not start correctly; it remains inactive." >&2
+  systemctl status bobs-burgers.service --no-pager >&2 || true
+  exit 1
+fi

@@ -44,6 +44,14 @@ class ApplianceSupervisorTests(unittest.TestCase):
             self.assertNotIn("rm -rf /opt/bobs-burgers/.git", script)
             self.assertNotIn("rm -rf /opt/bobs-burgers/*", script)
 
+    def test_restart_kiosk_explicitly_restores_service(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        script = (repository_root / "deploy/restart_kiosk.sh").read_text(encoding="utf-8")
+        self.assertIn("systemctl unmask bobs-burgers.service", script)
+        self.assertIn("systemctl enable bobs-burgers.service", script)
+        self.assertIn("systemctl start bobs-burgers.service", script)
+        self.assertIn("[[ ! -e \"$PROJECT/data/editing_mode.marker\" ]]", script)
+
 
 class ApplianceEditingModeTests(unittest.TestCase):
     def test_marker_path_is_detectable(self):
