@@ -38,11 +38,4 @@ systemctl enable getty@tty1.service 2>/dev/null || true
 systemctl enable plymouth-start.service plymouth-quit.service plymouth-quit-wait.service 2>/dev/null || true
 systemctl set-default graphical.target
 systemctl enable lightdm 2>/dev/null || true
-
-update-grub 2>/dev/null || true
-update-initramfs -u 2>/dev/null || true
-
-systemctl stop lightdm 2>/dev/null || true
-loginctl terminate-seat seat0 2>/dev/null || true
-systemctl set-default graphical.target
-systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
+systemctl reload-or-restart lightdm 2>/dev/null || true

@@ -60,7 +60,15 @@ class ApplianceSupervisorTests(unittest.TestCase):
         self.assertIn("/usr/local/sbin/bobs-burgers-recover", mpv_player)
         self.assertIn("ExecStartPre=/bin/sh", unit)
         self.assertIn("XDG_RUNTIME_DIR=/run/user/%U", unit)
-        self.assertIn("systemctl start lightdm", restart)
+        self.assertIn("systemctl reload-or-restart lightdm", restart)
+
+    def test_recovery_preserves_lightdm_seat(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        recovery = (repository_root / "deploy/recover_appliance.sh").read_text(encoding="utf-8")
+        restart = (repository_root / "deploy/restart_kiosk.sh").read_text(encoding="utf-8")
+        for script in (recovery, restart):
+            self.assertNotIn("systemctl stop lightdm", script)
+            self.assertNotIn("loginctl terminate-seat seat0", script)
 
 
 class ApplianceEditingModeTests(unittest.TestCase):

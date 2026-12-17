@@ -33,9 +33,7 @@ systemctl daemon-reload
 systemctl set-default graphical.target
 
 rm -f "$PROJECT/data/editing_mode.marker"
-systemctl stop lightdm 2>/dev/null || true
-loginctl terminate-seat seat0 2>/dev/null || true
-systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
+systemctl reload-or-restart lightdm 2>/dev/null || true
 
 x_ready=false
 for attempt in 1 2 3 4 5 6 7 8 9 10; do
