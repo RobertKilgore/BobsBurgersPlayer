@@ -75,6 +75,12 @@ class FakeMpv:
         event_data = SimpleNamespace(reason=reason, EOF="eof")
         self.events["end-file"](SimpleNamespace(data=event_data))
 
+    def emit_duration(self, duration):
+        self.observers["duration"]("duration", duration)
+
+    def emit_time_position(self, position):
+        self.observers["time-pos"]("time-pos", position)
+
 
 def make_episodes(count):
     return [Episode(f"S01E{number:02}.mp4", f"Episode {number}", 1, number) for number in range(1, count + 1)]
@@ -260,6 +266,17 @@ class MpvPlaybackTests(unittest.TestCase):
             backend.emit_file_loaded()
             backend.emit_eof_reached()
             backend.emit_eof()
+
+            self.assertEqual(runtime.current_episode, episodes[1])
+
+    def test_duration_near_eof_advances_episode(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
+
+            runtime.start()
+            backend.emit_file_loaded()
+            backend.emit_duration(30.0)
+            backend.emit_time_position(29.6)
 
             self.assertEqual(runtime.current_episode, episodes[1])
 

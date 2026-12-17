@@ -45,6 +45,7 @@ class MpvPlayback:
         self._position_seconds = 0.0
         self._pending_seek: float | None = None
         self._pending_notification: str | None = None
+        self._duration_seconds: float | None = None
         self._speed_boost_enabled = False
         self._eof_advance_pending = False
         self._last_eof_advance_time = float("-inf")
@@ -75,6 +76,7 @@ class MpvPlayback:
         self._mpv.event_callback("shutdown")(self._on_shutdown)
         self._mpv.property_observer("time-pos")(self._on_time_position)
         self._mpv.property_observer("eof-reached")(self._on_eof_reached)
+        self._mpv.property_observer("duration")(self._on_duration)
         self._mpv.on_key_press("SPACE")(self.toggle_pause)
         self._mpv.on_key_press("RIGHT")(self.next_episode)
         self._mpv.on_key_press("LEFT")(self.previous_episode)
@@ -238,6 +240,12 @@ class MpvPlayback:
         with self._lock:
             self._position_seconds = max(0.0, float(value))
             self._save_state(force=False)
+            self._check_near_eof()
+
+    def _check_near_eof(self) -> None:
+        if self._duration_seconds is not None and self._duration_seconds > 0:
+            if self._position_seconds >= max(0.0, self._duration_seconds - 0.5):
+                self._advance_after_eof()
 
     def _on_eof_reached(self, _name: str, value: Any) -> None:
         if isinstance(value, bool) and value:
@@ -278,3 +286,9 @@ class MpvPlayback:
             self._shutdown.set()
             self._mpv.terminate()
         return True
+
+    def _on_duration(self, _name: str, value: Any) -> None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            return
+        with self._lock:
+            self._duration_seconds = max(0.0, float(value))
