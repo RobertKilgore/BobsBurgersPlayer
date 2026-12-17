@@ -45,7 +45,7 @@ Keyboard controls: Space pauses/resumes, Right advances, Left returns to the pre
 
 ## Editing kill switch
 
-Press `q` or `Escape` during playback to stop MPV cleanly and enter editing mode. The app writes `data/editing_mode.marker`; the appliance supervisor detects this marker and stays idle instead of restarting playback.
+Press `q`, `Escape`, or `Ctrl+Alt+R` during playback to stop MPV cleanly and enter editing/recovery mode. The app writes `data/editing_mode.marker`; the appliance supervisor detects this marker and stays idle instead of restarting playback.
 
 ### Windows
 
@@ -63,12 +63,40 @@ python -m player.app "D:\Media\Bobs Burgers"
 
 ### Debian appliance
 
-Stop the supervisor, remove the marker, and resume:
+Press `Ctrl+Alt+R`, `q`, or `Escape` during playback to stop MPV and enter recovery mode. This writes `data/editing_mode.marker` and triggers the full desktop recovery script. It removes the appliance kiosk configuration, stops `bobs-burgers.service`, restores LightDM and graphical boot, and permits immediate desktop use.
+
+The marker itself also prevents the appliance supervisor from restarting MPV while recovery mode is active.
+
+To leave recovery mode and restart the kiosk immediately without rebooting:
 
 ```bash
-sudo systemctl stop bobs-burgers.service
-rm -f /opt/bobs-burgers/data/editing_mode.marker
-sudo systemctl start bobs-burgers.service
+sudo /usr/local/sbin/bobs-burgers-restart-kiosk
+```
+
+This removes `data/editing_mode.marker`, reinstalls the kiosk LightDM and GRUB settings, enables the appliance service, and restarts LightDM.
+
+If the kiosk has been recovered and `/usr/local/sbin/bobs-burgers-restart-kiosk` is not installed, update and reinstall the deployment:
+
+```bash
+sudo -u bobs git -C /opt/bobs-burgers pull origin main
+chmod +x /opt/bobs-burgers/deploy/*.sh
+sudo /opt/bobs-burgers/deploy/install_appliance.sh
+sudo /usr/local/sbin/bobs-burgers-restart-kiosk
+```
+
+If the `/opt/bobs-burgers` clone reports deleted files or Git does not recognize it because it is owned by `bobs`, restore tracked files before making any commit:
+
+```bash
+sudo -u bobs git -C /opt/bobs-burgers fetch origin
+sudo -u bobs git -C /opt/bobs-burgers reset --hard origin/main
+sudo -u bobs git -C /opt/bobs-burgers clean -fd
+sudo -u bobs git -C /opt/bobs-burgers status
+```
+
+This is destructive to uncommitted or untracked files in `/opt/bobs-burgers`. Back up local media configuration first when needed, especially `data/` files:
+
+```bash
+sudo cp -a /opt/bobs-burgers/data /opt/bobs-burgers-data-backup
 ```
 
 ## Tests

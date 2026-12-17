@@ -42,7 +42,7 @@ The appliance session logs in automatically through Openbox. No desktop panel or
 
 ## Editing marker
 
-- The editing marker also starts the full recovery script automatically. When present, it prevents MPV from restarting and restores normal LightDM/desktop boot configuration.
+- Press `Ctrl+Alt+R`, `q`, or `Escape` to trigger editing/recovery mode. The marker invokes the full recovery script, prevents MPV from restarting, and restores normal LightDM/desktop boot configuration.
 
 - To leave editing/recovery mode and restart kiosk playback immediately without rebooting:
 
@@ -50,7 +50,7 @@ The appliance session logs in automatically through Openbox. No desktop panel or
   sudo /usr/local/sbin/bobs-burgers-restart-kiosk
   ```
 
-  This removes `data/editing_mode.marker`, reinstalls LightDM/GRUB kiosk settings, enables the appliance service, and restarts LightDM.
+  This removes `data/editing_mode.marker`, reinstalls the kiosk LightDM and GRUB settings, enables the appliance service, and restarts LightDM.
 
 ## Testing before reboot
 
@@ -67,3 +67,13 @@ DISPLAY=:0 .venv/bin/python -m player.appliance_supervisor
 ```
 
 Do not use desktop notifications or a normal Python terminal as the final appliance UI.
+
+- If `/opt/bobs-burgers` reports deleted tracked files, back up `data/`, then restore `origin/main` without committing deletions:
+
+  ```bash
+  sudo cp -a /opt/bobs-burgers/data /opt/bobs-burgers-data-backup
+  sudo -u bobs git -C /opt/bobs-burgers fetch origin
+  sudo -u bobs git -C /opt/bobs-burgers reset --hard origin/main
+  sudo -u bobs git -C /opt/bobs-burgers clean -fd
+  sudo -u bobs git -C /opt/bobs-burgers status
+  ```
