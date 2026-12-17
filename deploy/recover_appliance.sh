@@ -42,4 +42,7 @@ systemctl enable lightdm 2>/dev/null || true
 update-grub 2>/dev/null || true
 update-initramfs -u 2>/dev/null || true
 
-systemctl restart lightdm 2>/dev/null || systemctl start lightdm 2>/dev/null || true
+systemctl stop lightdm 2>/dev/null || true
+loginctl terminate-seat seat0 2>/dev/null || true
+systemctl set-default graphical.target
+systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true

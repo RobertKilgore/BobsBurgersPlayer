@@ -45,8 +45,11 @@ for unit in plymouth-start.service plymouth-quit.service plymouth-quit-wait.serv
 done
 
 systemctl enable bobs-burgers.service
+systemctl restart bobs-burgers.service
 update-grub
 
-systemctl restart lightdm
+systemctl stop lightdm 2>/dev/null || true
+loginctl terminate-seat seat0 2>/dev/null || true
+systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
 
 echo "Kiosk mode restarted. MPV and the appliance supervisor will return shortly."
