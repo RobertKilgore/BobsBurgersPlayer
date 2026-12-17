@@ -37,6 +37,7 @@ _KEY_MESSAGES = {
     "-": "bbp-volume-down",
     "q": "bbp-editing-mode",
     "ESC": "bbp-editing-mode",
+    "Ctrl+Alt+r": "bbp-editing-mode",
 }
 
 

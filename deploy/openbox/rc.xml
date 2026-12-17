@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc"
+                xmlns:xi="http://www.w3.org/2001/XInclude">
+  <keyboard>
+    <keybind key="C-A-R">
+      <action name="Execute">
+        <command>sudo -n /usr/local/sbin/bobs-burgers-recover</command>
+      </action>
+    </keybind>
+  </keyboard>
+</openbox_config>

@@ -27,6 +27,7 @@ chown -R bobs:bobs /opt/bobs-burgers
 
 install -d -m 0755 /home/bobs/.config/openbox
 install -m 0644 deploy/openbox/autostart /home/bobs/.config/openbox/autostart
+install -m 0644 deploy/openbox/rc.xml /home/bobs/.config/openbox/rc.xml
 chown -R bobs:bobs /home/bobs/.config
 
 install -d -m 0755 /etc/lightdm/lightdm.conf.d
@@ -52,6 +53,12 @@ systemctl enable bobs-burgers.service
 
 mkdir -p /media/bobs-burgers
 chown bobs:bobs /media/bobs-burgers
+
+install -m 0755 deploy/recover_appliance.sh /usr/local/sbin/bobs-burgers-recover
+cat >/etc/sudoers.d/bobs-burgers-recovery <<'EOF'
+bobs ALL=(root) NOPASSWD: /usr/local/sbin/bobs-burgers-recover
+EOF
+chmod 0440 /etc/sudoers.d/bobs-burgers-recovery
 
 update-grub
 

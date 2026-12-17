@@ -34,6 +34,8 @@ The appliance session logs in automatically through Openbox. No desktop panel or
 
 ## Recovery behavior
 
+- Press **Ctrl+Alt+R** from playback or the Openbox session to run the full recovery script. **Ctrl+Alt+R**, **q**, or **Esc** works in MPV; **Ctrl+Alt+R** also works in Openbox even if MPV is missing or already closed.
+- The underlying Openbox LightDM session remains available after MPV closes, so right-click the desktop or press a configured terminal shortcut to access the desktop.
 - Missing media directory: the supervisor waits silently.
 - Missing library: the supervisor waits silently.
 - MPV crash or exit: the service restarts it after a short delay.

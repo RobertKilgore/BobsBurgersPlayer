@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import math
+import shutil
+import subprocess
 import threading
 import time
 from collections.abc import Callable
@@ -79,8 +81,9 @@ class MpvPlayback:
         self._mpv.on_key_press("s")(self.toggle_shuffle)
         self._mpv.on_key_press("f")(self.skip_forward_30)
         self._mpv.on_key_press("x")(self.toggle_10x_speed)
-        self._mpv.on_key_press("q")(self.enter_editing_mode)
+        self._mpv.on_key_press("Ctrl+Alt+r")(self.enter_editing_mode)
         self._mpv.on_key_press("ESC")(self.enter_editing_mode)
+        self._mpv.on_key_press("q")(self.enter_editing_mode)
         self._mpv.on_key_press("+")(lambda: self.adjust_volume(5))
         self._mpv.on_key_press("-")(lambda: self.adjust_volume(-5))
 
@@ -248,7 +251,7 @@ class MpvPlayback:
         self._last_save_time = now
 
     def enter_editing_mode(self) -> bool:
-        """Stop playback and prevent the appliance supervisor from restarting it."""
+        """Stop playback and recover the normal desktop if the appliance script is installed."""
 
         with self._lock:
             try:
@@ -260,6 +263,21 @@ class MpvPlayback:
             except OSError:
                 LOGGER.exception("Could not create editing mode marker")
             self._save_state(force=True)
+
+            recovery_script = Path("/usr/local/sbin/bobs-burgers-recover")
+            sudo = shutil.which("sudo")
+            if recovery_script.is_file() and sudo:
+                try:
+                    subprocess.Popen(
+                        [sudo, "-n", str(recovery_script)],
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True,
+                    )
+                except OSError:
+                    LOGGER.exception("Could not start appliance recovery")
+
             self._shutdown.set()
             self._mpv.terminate()
         return True
