@@ -82,6 +82,14 @@ class ApplianceSupervisorTests(unittest.TestCase):
         self.assertIn('on_key_press("Ctrl+Alt+r")', mpv_player)
         self.assertIn('"Ctrl+Alt+r": "bbp-editing-mode"', mpv_ipc)
 
+    def test_recovery_detaches_before_stopping_appliance_service(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        recovery = (repository_root / "deploy/recover_appliance.sh").read_text(encoding="utf-8")
+        detach = recovery.index("systemd-run --quiet --collect")
+        stop_service = recovery.index("systemctl disable --now bobs-burgers.service")
+        self.assertLess(detach, stop_service)
+        self.assertIn("bobs-burgers\\.service", recovery)
+
 
 class ApplianceEditingModeTests(unittest.TestCase):
     def test_marker_path_is_detectable(self):

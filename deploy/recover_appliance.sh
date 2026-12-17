@@ -1,6 +1,13 @@
 #!/bin/bash
 set -u
 
+if [[ "${BOBS_BURGERS_RECOVERY_DETACHED:-0}" != 1 ]] && grep -qE '(^|/)bobs-burgers\.service($|/)' /proc/self/cgroup; then
+    exec systemd-run --quiet --collect \
+        --unit="bobs-burgers-recover-$$" \
+        --setenv=BOBS_BURGERS_RECOVERY_DETACHED=1 \
+        "$0"
+fi
+
 PROJECTS=("/opt/bobs-burgers" "/opt/BobsBurgersPlayer")
 MARKER=""
 
