@@ -52,6 +52,16 @@ class ApplianceSupervisorTests(unittest.TestCase):
         self.assertIn("systemctl restart bobs-burgers.service", script)
         self.assertIn("[[ ! -e \"$PROJECT/data/editing_mode.marker\" ]]", script)
 
+    def test_key_recovery_and_systemd_wait_for_display(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        mpv_player = (repository_root / "player/mpv_player.py").read_text(encoding="utf-8")
+        unit = (repository_root / "deploy/systemd/bobs-burgers.service").read_text(encoding="utf-8")
+        restart = (repository_root / "deploy/restart_kiosk.sh").read_text(encoding="utf-8")
+        self.assertIn("/usr/local/sbin/bobs-burgers-recover", mpv_player)
+        self.assertIn("ExecStartPre=/bin/sh", unit)
+        self.assertIn("XDG_RUNTIME_DIR=/run/user/%U", unit)
+        self.assertIn("systemctl start lightdm", restart)
+
 
 class ApplianceEditingModeTests(unittest.TestCase):
     def test_marker_path_is_detectable(self):

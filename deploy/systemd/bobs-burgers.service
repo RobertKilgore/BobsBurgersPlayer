@@ -1,7 +1,7 @@
 [Unit]
 Description=Bob's Burgers appliance player
-After=graphical.target
-Wants=graphical.target
+After=graphical.target lightdm.service
+Wants=graphical.target lightdm.service
 
 [Service]
 Type=simple
@@ -9,12 +9,13 @@ User=bobs
 WorkingDirectory=/opt/bobs-burgers
 Environment=DISPLAY=:0
 Environment=XAUTHORITY=/home/bobs/.Xauthority
-Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=XDG_RUNTIME_DIR=/run/user/%U
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do test -S /tmp/.X11-unix/X0 && test -e /home/bobs/.Xauthority && exit 0; sleep 1; done; exit 1'
 ExecStart=/opt/bobs-burgers/.venv/bin/python -m player.appliance_supervisor
 Restart=always
 RestartSec=2
 StandardOutput=null
-StandardError=null
+StandardError=journal
 
 [Install]
 WantedBy=graphical.target

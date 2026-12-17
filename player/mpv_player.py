@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import math
+import shutil
+import subprocess
 import threading
 import time
 from collections.abc import Callable
@@ -65,12 +67,14 @@ class MpvPlayback:
 
         self._mpv = mpv_instance if mpv_instance is not None else self._create_mpv(mpv_executable)
         self._register_callbacks()
-        self._watchdog_thread = threading.Thread(
-            target=self._eof_watchdog,
-            name="MpvEofWatchdog",
-            daemon=True,
-        )
-        self._watchdog_thread.start()
+        self._watchdog_thread = None
+        if mpv_instance is None:
+            self._watchdog_thread = threading.Thread(
+                target=self._eof_watchdog,
+                name="MpvEofWatchdog",
+                daemon=True,
+            )
+            self._watchdog_thread.start()
 
     @staticmethod
     def _create_mpv(executable: str | Path | None = None) -> MpvIpcPlayer:
@@ -211,11 +215,13 @@ class MpvPlayback:
         episode_label = format_episode_label(episode)
         self._pending_notification = f"NOW PLAYING\n{episode_label}"
         self._duration_seconds = None
+        self._playback_loaded = False
         self._mpv.play(str(media_path), title=episode_label)
         self._save_state(force=True)
 
     def _on_file_loaded(self, _event: Any) -> None:
         with self._lock:
+            self._playback_loaded = True
             if self._pending_seek is not None:
                 self._mpv.seek(self._pending_seek, "absolute", "exact")
                 self._pending_seek = None
@@ -250,6 +256,8 @@ class MpvPlayback:
             self._check_near_eof()
 
     def _check_near_eof(self) -> None:
+        if not self._playback_loaded:
+            return
         if self._duration_seconds is not None and self._duration_seconds > 0:
             if self._position_seconds >= max(0.0, self._duration_seconds - 0.5):
                 self._advance_after_eof()
@@ -290,6 +298,21 @@ class MpvPlayback:
             except OSError:
                 LOGGER.exception("Could not create editing mode marker")
             self._save_state(force=True)
+
+            recovery_script = Path("/usr/local/sbin/bobs-burgers-recover")
+            sudo = shutil.which("sudo")
+            if recovery_script.is_file() and sudo:
+                try:
+                    subprocess.Popen(
+                        [sudo, "-n", str(recovery_script)],
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True,
+                    )
+                except OSError:
+                    LOGGER.exception("Could not start appliance recovery")
+
             self._shutdown.set()
             self._mpv.terminate()
         return True
@@ -301,19 +324,29 @@ class MpvPlayback:
             self._duration_seconds = max(0.0, float(value))
 
     def _eof_watchdog(self) -> None:
-        """Poll playback progress when MPV EOF events are missed or delayed."""
+        """Poll MPV position and duration as a fallback for missed EOF events."""
 
         LOGGER.info("EOF watchdog started")
         try:
             while not self._shutdown.is_set():
-                with self._lock:
-                    now = self._clock()
-                    if (
-                        self._eof_advance_pending
-                        and now - self._last_eof_advance_time >= 2.0
-                    ):
-                        LOGGER.warning("Forcing next episode advance due to EOF watchdog")
-                        self._advance_after_eof()
+                get_duration = getattr(self._mpv, "get_duration", None)
+                get_position = getattr(self._mpv, "get_time_position", None)
+                if callable(get_duration) and callable(get_position):
+                    try:
+                        duration = get_duration()
+                        position = get_position()
+                        if (
+                            isinstance(duration, (int, float))
+                            and not isinstance(duration, bool)
+                            and isinstance(position, (int, float))
+                            and not isinstance(position, bool)
+                        ):
+                            with self._lock:
+                                self._duration_seconds = max(0.0, float(duration))
+                                self._position_seconds = max(0.0, float(position))
+                                self._check_near_eof()
+                    except (OSError, RuntimeError, ValueError):
+                        pass
                 time.sleep(1.0)
         except Exception:
             LOGGER.exception("Error in EOF watchdog")

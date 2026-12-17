@@ -82,7 +82,7 @@ class FakeMpv:
         self.observers["time-pos"]("time-pos", position)
 
     def get_duration(self):
-        return 30.0
+        return 0.0
 
 
 def make_episodes(count):

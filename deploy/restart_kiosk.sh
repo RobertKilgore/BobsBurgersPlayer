@@ -31,25 +31,29 @@ install -m 0644 deploy/systemd/bobs-burgers.service /etc/systemd/system/bobs-bur
 
 systemctl daemon-reload
 systemctl set-default graphical.target
-systemctl disable lightdm >/dev/null 2>&1 || true
-systemctl enable lightdm >/dev/null 2>&1
 
-for unit in getty@tty1.service getty@tty2.service getty@tty3.service; do
-  systemctl disable "$unit" >/dev/null 2>&1 || true
-  systemctl mask "$unit" >/dev/null 2>&1 || true
+rm -f "$PROJECT/data/editing_mode.marker"
+systemctl stop lightdm 2>/dev/null || true
+loginctl terminate-seat seat0 2>/dev/null || true
+systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
+
+x_ready=false
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  if [[ -S /tmp/.X11-unix/X0 && -e /home/bobs/.Xauthority ]]; then
+    x_ready=true
+    break
+  fi
+  sleep 1
 done
 
-for unit in plymouth-start.service plymouth-quit.service plymouth-quit-wait.service; do
-  systemctl disable "$unit" >/dev/null 2>&1 || true
-  systemctl mask "$unit" >/dev/null 2>&1 || true
-done
+if [[ "$x_ready" != true ]]; then
+  echo "LightDM did not create an X11 session; kiosk service was not started." >&2
+  exit 1
+fi
 
-systemctl daemon-reload
 systemctl reset-failed bobs-burgers.service 2>/dev/null || true
 systemctl unmask bobs-burgers.service 2>/dev/null || true
 systemctl enable bobs-burgers.service
-
-rm -f "$PROJECT/data/editing_mode.marker"
 if ! systemctl restart bobs-burgers.service; then
   systemctl start bobs-burgers.service 2>/dev/null || true
 fi
@@ -63,6 +67,7 @@ for attempt in 1 2 3 4 5; do
   sleep 1
 done
 
+update-grub
 if [[ "$started" != true ]]; then
   echo "Kiosk service did not start correctly; it remains inactive." >&2
   systemctl status bobs-burgers.service --no-pager >&2 || true
@@ -70,8 +75,4 @@ if [[ "$started" != true ]]; then
   exit 1
 fi
 
-update-grub
-systemctl stop lightdm 2>/dev/null || true
-loginctl terminate-seat seat0 2>/dev/null || true
-systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
 echo "Kiosk mode restarted. MPV and the appliance supervisor will return shortly."
