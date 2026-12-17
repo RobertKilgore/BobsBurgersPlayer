@@ -38,4 +38,7 @@ systemctl enable getty@tty1.service 2>/dev/null || true
 systemctl enable plymouth-start.service plymouth-quit.service plymouth-quit-wait.service 2>/dev/null || true
 systemctl set-default graphical.target
 systemctl enable lightdm 2>/dev/null || true
-systemctl reload-or-restart lightdm 2>/dev/null || true
+systemctl reload lightdm 2>/dev/null || true
+if command -v dm-tool >/dev/null 2>&1; then
+    dm-tool switch-to-greeter 2>/dev/null || true
+fi

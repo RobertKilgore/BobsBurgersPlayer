@@ -96,6 +96,7 @@ class MpvPlayback:
         self._mpv.on_key_press("x")(self.toggle_10x_speed)
         self._mpv.on_key_press("q")(self.enter_editing_mode)
         self._mpv.on_key_press("ESC")(self.enter_editing_mode)
+        self._mpv.on_key_press("Ctrl+Alt+r")(self.enter_editing_mode)
         self._mpv.on_key_press("+")(lambda: self.adjust_volume(5))
         self._mpv.on_key_press("-")(lambda: self.adjust_volume(-5))
 

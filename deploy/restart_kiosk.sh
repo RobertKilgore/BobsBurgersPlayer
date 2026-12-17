@@ -33,7 +33,10 @@ systemctl daemon-reload
 systemctl set-default graphical.target
 
 rm -f "$PROJECT/data/editing_mode.marker"
-systemctl reload-or-restart lightdm 2>/dev/null || true
+systemctl reload lightdm 2>/dev/null || true
+if command -v dm-tool >/dev/null 2>&1; then
+    dm-tool switch-to-greeter 2>/dev/null || true
+fi
 
 x_ready=false
 for attempt in 1 2 3 4 5 6 7 8 9 10; do

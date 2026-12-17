@@ -60,7 +60,8 @@ class ApplianceSupervisorTests(unittest.TestCase):
         self.assertIn("/usr/local/sbin/bobs-burgers-recover", mpv_player)
         self.assertIn("ExecStartPre=/bin/sh", unit)
         self.assertIn("XDG_RUNTIME_DIR=/run/user/%U", unit)
-        self.assertIn("systemctl reload-or-restart lightdm", restart)
+        self.assertIn("systemctl reload lightdm", restart)
+        self.assertIn("dm-tool switch-to-greeter", restart)
 
     def test_recovery_preserves_lightdm_seat(self):
         repository_root = Path(__file__).resolve().parents[1]
@@ -69,6 +70,17 @@ class ApplianceSupervisorTests(unittest.TestCase):
         for script in (recovery, restart):
             self.assertNotIn("systemctl stop lightdm", script)
             self.assertNotIn("loginctl terminate-seat seat0", script)
+
+    def test_lightdm_switches_sessions_and_keys_recover(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        recovery = (repository_root / "deploy/recover_appliance.sh").read_text(encoding="utf-8")
+        restart = (repository_root / "deploy/restart_kiosk.sh").read_text(encoding="utf-8")
+        mpv_player = (repository_root / "player/mpv_player.py").read_text(encoding="utf-8")
+        mpv_ipc = (repository_root / "player/mpv_ipc.py").read_text(encoding="utf-8")
+        self.assertIn("dm-tool switch-to-greeter", recovery)
+        self.assertIn("dm-tool switch-to-greeter", restart)
+        self.assertIn('on_key_press("Ctrl+Alt+r")', mpv_player)
+        self.assertIn('"Ctrl+Alt+r": "bbp-editing-mode"', mpv_ipc)
 
 
 class ApplianceEditingModeTests(unittest.TestCase):
