@@ -81,6 +81,9 @@ class FakeMpv:
     def emit_time_position(self, position):
         self.observers["time-pos"]("time-pos", position)
 
+    def get_duration(self):
+        return 30.0
+
 
 def make_episodes(count):
     return [Episode(f"S01E{number:02}.mp4", f"Episode {number}", 1, number) for number in range(1, count + 1)]

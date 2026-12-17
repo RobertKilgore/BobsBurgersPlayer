@@ -65,6 +65,12 @@ class MpvPlayback:
 
         self._mpv = mpv_instance if mpv_instance is not None else self._create_mpv(mpv_executable)
         self._register_callbacks()
+        self._watchdog_thread = threading.Thread(
+            target=self._eof_watchdog,
+            name="MpvEofWatchdog",
+            daemon=True,
+        )
+        self._watchdog_thread.start()
 
     @staticmethod
     def _create_mpv(executable: str | Path | None = None) -> MpvIpcPlayer:
@@ -204,6 +210,7 @@ class MpvPlayback:
         self._pending_seek = self._position_seconds if self._position_seconds > 0 else None
         episode_label = format_episode_label(episode)
         self._pending_notification = f"NOW PLAYING\n{episode_label}"
+        self._duration_seconds = None
         self._mpv.play(str(media_path), title=episode_label)
         self._save_state(force=True)
 
@@ -292,3 +299,22 @@ class MpvPlayback:
             return
         with self._lock:
             self._duration_seconds = max(0.0, float(value))
+
+    def _eof_watchdog(self) -> None:
+        """Poll playback progress when MPV EOF events are missed or delayed."""
+
+        LOGGER.info("EOF watchdog started")
+        try:
+            while not self._shutdown.is_set():
+                with self._lock:
+                    now = self._clock()
+                    if (
+                        self._eof_advance_pending
+                        and now - self._last_eof_advance_time >= 2.0
+                    ):
+                        LOGGER.warning("Forcing next episode advance due to EOF watchdog")
+                        self._advance_after_eof()
+                time.sleep(1.0)
+        except Exception:
+            LOGGER.exception("Error in EOF watchdog")
+        LOGGER.info("EOF watchdog stopped")

@@ -379,6 +379,12 @@ class MpvIpcPlayer:
         value = self._get_property("time-pos")
         return None if value is None else float(value)
 
+    def get_duration(self) -> float:
+        value = self._get_property("duration")
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+        return 0.0
+
     def _set_property(self, name: str, value: Any) -> None:
         self._request(["set_property", name, value])
 
