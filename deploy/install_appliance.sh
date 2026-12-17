@@ -16,10 +16,12 @@ fi
 usermod -aG video,audio,render,input bobs
 
 install -d -m 0755 /opt/bobs-burgers
-if [[ -d /opt/bobs-burgers/.git ]]; then
-  rm -rf /opt/bobs-burgers/.git
-fi
-rsync -a --delete --exclude '.git' --exclude '.venv' --exclude '__pycache__' ./ /opt/bobs-burgers/
+rsync -a --delete \
+  --exclude '.git' \
+  --exclude '.venv' \
+  --exclude '__pycache__' \
+  --exclude 'data/' \
+  ./ /opt/bobs-burgers/
 python3 -m venv /opt/bobs-burgers/.venv
 chown -R bobs:bobs /opt/bobs-burgers
 

@@ -34,6 +34,16 @@ class ApplianceSupervisorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_command({})
 
+    def test_installers_preserve_git_and_data(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        for relative_script in (
+            "deploy/install_appliance.sh",
+            "deploy/install_appliance_no_rsync.sh",
+        ):
+            script = (repository_root / relative_script).read_text(encoding="utf-8")
+            self.assertNotIn("rm -rf /opt/bobs-burgers/.git", script)
+            self.assertNotIn("rm -rf /opt/bobs-burgers/*", script)
+
 
 class ApplianceEditingModeTests(unittest.TestCase):
     def test_marker_path_is_detectable(self):

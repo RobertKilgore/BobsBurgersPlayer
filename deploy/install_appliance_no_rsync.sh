@@ -19,7 +19,7 @@ install -d -m 0755 /opt/bobs-burgers
 mkdir -p /tmp/bobs-burgers-copy
 cp -a . /tmp/bobs-burgers-copy/
 rm -rf /tmp/bobs-burgers-copy/.git /tmp/bobs-burgers-copy/.venv /tmp/bobs-burgers-copy/__pycache__
-rm -rf /opt/bobs-burgers/* /opt/bobs-burgers/.[!.]* /opt/bobs-burgers/..?* 2>/dev/null || true
+rm -rf /tmp/bobs-burgers-copy/data
 cp -a /tmp/bobs-burgers-copy/. /opt/bobs-burgers/
 rm -rf /tmp/bobs-burgers-copy
 python3 -m venv /opt/bobs-burgers/.venv
