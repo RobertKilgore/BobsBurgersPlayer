@@ -44,6 +44,14 @@ The appliance session logs in automatically through Openbox. No desktop panel or
 
 - The editing marker also starts the full recovery script automatically. When present, it prevents MPV from restarting and restores normal LightDM/desktop boot configuration.
 
+- To leave editing/recovery mode and restart kiosk playback immediately without rebooting:
+
+  ```bash
+  sudo /usr/local/sbin/bobs-burgers-restart-kiosk
+  ```
+
+  This removes `data/editing_mode.marker`, reinstalls LightDM/GRUB kiosk settings, enables the appliance service, and restarts LightDM.
+
 ## Testing before reboot
 
 ```bash
