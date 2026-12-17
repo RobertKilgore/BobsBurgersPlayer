@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -29,12 +30,37 @@ def editing_mode_active(marker_path: Path = EDITING_MARKER) -> bool:
     return marker_path.is_file()
 
 
+def start_full_desktop_recovery() -> bool:
+    """Invoke the installed recovery script so marker mode restores the normal desktop."""
+
+    script = Path("/usr/local/sbin/bobs-burgers-recover")
+    sudo = shutil.which("sudo")
+    if not script.is_file() or not sudo:
+        return False
+
+    try:
+        subprocess.Popen(
+            [sudo, "-n", str(script)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        return True
+    except OSError:
+        return False
+
+
 def main() -> int:
     logging.basicConfig(level=logging.CRITICAL)
     os.chdir(PROJECT_ROOT)
 
+    recovery_started = False
+
     while True:
         if editing_mode_active():
+            if not recovery_started:
+                recovery_started = start_full_desktop_recovery()
             time.sleep(RETRY_SECONDS)
             continue
 

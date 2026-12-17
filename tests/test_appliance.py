@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from player.appliance import build_command, load_settings
 import player.appliance_supervisor as supervisor
@@ -41,6 +42,13 @@ class ApplianceEditingModeTests(unittest.TestCase):
             marker.write_text("editing", encoding="utf-8")
 
             self.assertTrue(supervisor.editing_mode_active(marker))
+
+    @patch("player.appliance_supervisor.subprocess.Popen")
+    @patch("player.appliance_supervisor.shutil.which", return_value="/usr/bin/sudo")
+    @patch("player.appliance_supervisor.Path.is_file", return_value=True)
+    def test_marker_starts_full_desktop_recovery(self, _is_file, _which, popen):
+        self.assertTrue(supervisor.start_full_desktop_recovery())
+        popen.assert_called_once()
 
 
 if __name__ == "__main__":
