@@ -45,7 +45,11 @@ systemctl enable getty@tty1.service 2>/dev/null || true
 systemctl enable plymouth-start.service plymouth-quit.service plymouth-quit-wait.service 2>/dev/null || true
 systemctl set-default graphical.target
 systemctl enable lightdm 2>/dev/null || true
-systemctl reload lightdm 2>/dev/null || true
-if command -v dm-tool >/dev/null 2>&1; then
-    dm-tool switch-to-greeter 2>/dev/null || true
-fi
+systemctl restart lightdm 2>/dev/null || systemctl start lightdm 2>/dev/null || true
+
+for attempt in $(seq 1 30); do
+    if systemctl is-active --quiet lightdm && [ -S /tmp/.X11-unix/X0 ]; then
+        break
+    fi
+    sleep 1
+done

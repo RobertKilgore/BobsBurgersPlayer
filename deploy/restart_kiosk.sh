@@ -33,14 +33,12 @@ systemctl daemon-reload
 systemctl set-default graphical.target
 
 rm -f "$PROJECT/data/editing_mode.marker"
-systemctl reload lightdm 2>/dev/null || true
-if command -v dm-tool >/dev/null 2>&1; then
-    dm-tool switch-to-greeter 2>/dev/null || true
-fi
+systemctl restart lightdm
 
 x_ready=false
-for attempt in 1 2 3 4 5 6 7 8 9 10; do
-  if [[ -S /tmp/.X11-unix/X0 && -e /home/bobs/.Xauthority ]]; then
+for attempt in $(seq 1 30); do
+  if [[ -S /tmp/.X11-unix/X0 && -e /home/bobs/.Xauthority ]] \
+    && loginctl list-sessions --no-legend | awk '$3 == "bobs" && $4 == "seat0" { found = 1 } END { exit !found }'; then
     x_ready=true
     break
   fi
