@@ -49,7 +49,7 @@ class ApplianceSupervisorTests(unittest.TestCase):
         script = (repository_root / "deploy/restart_kiosk.sh").read_text(encoding="utf-8")
         self.assertIn("systemctl unmask bobs-burgers.service", script)
         self.assertIn("systemctl enable bobs-burgers.service", script)
-        self.assertIn("systemctl start bobs-burgers.service", script)
+        self.assertIn("systemctl restart bobs-burgers.service", script)
         self.assertIn("[[ ! -e \"$PROJECT/data/editing_mode.marker\" ]]", script)
 
 

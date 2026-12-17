@@ -48,17 +48,30 @@ systemctl daemon-reload
 systemctl reset-failed bobs-burgers.service 2>/dev/null || true
 systemctl unmask bobs-burgers.service 2>/dev/null || true
 systemctl enable bobs-burgers.service
-systemctl start bobs-burgers.service
-update-grub
 
-sleep 2
-if systemctl is-active --quiet bobs-burgers.service && [[ ! -e "$PROJECT/data/editing_mode.marker" ]]; then
-  systemctl stop lightdm 2>/dev/null || true
-  loginctl terminate-seat seat0 2>/dev/null || true
-  systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
-  echo "Kiosk mode restarted. MPV and the appliance supervisor will return shortly."
-else
+rm -f "$PROJECT/data/editing_mode.marker"
+if ! systemctl restart bobs-burgers.service; then
+  systemctl start bobs-burgers.service 2>/dev/null || true
+fi
+
+started=false
+for attempt in 1 2 3 4 5; do
+  if systemctl is-active --quiet bobs-burgers.service && [[ ! -e "$PROJECT/data/editing_mode.marker" ]]; then
+    started=true
+    break
+  fi
+  sleep 1
+done
+
+if [[ "$started" != true ]]; then
   echo "Kiosk service did not start correctly; it remains inactive." >&2
   systemctl status bobs-burgers.service --no-pager >&2 || true
+  journalctl -u bobs-burgers.service -b --no-pager -n 40 >&2 || true
   exit 1
 fi
+
+update-grub
+systemctl stop lightdm 2>/dev/null || true
+loginctl terminate-seat seat0 2>/dev/null || true
+systemctl start lightdm 2>/dev/null || systemctl start display-manager 2>/dev/null || true
+echo "Kiosk mode restarted. MPV and the appliance supervisor will return shortly."
