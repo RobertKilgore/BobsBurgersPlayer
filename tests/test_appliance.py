@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -145,6 +146,14 @@ class ApplianceSupervisorTests(unittest.TestCase):
         stop_service = recovery.index("systemctl disable --now bobs-burgers.service")
         self.assertLess(detach, stop_service)
         self.assertIn("bobs-burgers\\.service", recovery)
+
+    def test_pause_display_seconds_environment(self):
+        with patch.dict(os.environ, {"PAUSE_DISPLAY_SECONDS": "2"}, clear=False):
+            self.assertEqual(supervisor.get_pause_display_seconds(), "2.0")
+        with patch.dict(os.environ, {"PAUSE_DISPLAY_SECONDS": "invalid"}, clear=False):
+            self.assertEqual(supervisor.get_pause_display_seconds(), "60.0")
+        with patch.dict(os.environ, {"PAUSE_DISPLAY_SECONDS": "-5"}, clear=False):
+            self.assertEqual(supervisor.get_pause_display_seconds(), "0.0")
 
 
 class ApplianceEditingModeTests(unittest.TestCase):

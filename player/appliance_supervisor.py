@@ -51,6 +51,15 @@ def start_full_desktop_recovery() -> bool:
         return False
 
 
+def get_pause_display_seconds() -> str:
+    value = os.environ.get("PAUSE_DISPLAY_SECONDS", "60")
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        seconds = 60.0
+    return str(max(0.0, seconds))
+
+
 def main() -> int:
     logging.basicConfig(level=logging.CRITICAL)
     os.chdir(PROJECT_ROOT)
@@ -98,6 +107,8 @@ def main() -> int:
                         str(state_path),
                         "--mpv",
                         "/usr/bin/mpv",
+                        "--pause-display-seconds",
+                        get_pause_display_seconds(),
                     ],
                     cwd=PROJECT_ROOT,
                     stdin=subprocess.DEVNULL,
