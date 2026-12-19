@@ -1,4 +1,4 @@
 xset s off
 xset s noblank
-xset -dpms
+xset dpms 0 0 60
 unclutter -idle 0.1 -root &

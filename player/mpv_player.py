@@ -39,7 +39,7 @@ class MpvPlayback:
         mpv_executable: str | Path | None = None,
         editing_marker_path: str | Path | None = None,
         clock: Callable[[], float] = time.monotonic,
-        pause_display_seconds: float = 0.0,
+        pause_display_seconds: float = 60.0,
         display_off: Callable[[], None] | None = None,
         display_on: Callable[[], None] | None = None,
     ):
@@ -232,6 +232,7 @@ class MpvPlayback:
             current = self.controller.current_episode
             if current is not None:
                 self._mpv.show_text(format_episode_label(current), duration_ms=2500)
+            self._activate_kiosk_session()
 
     def set_volume(self, volume: float) -> float:
         if isinstance(volume, bool) or not isinstance(volume, (int, float)) or not math.isfinite(volume):
@@ -416,3 +417,24 @@ class MpvPlayback:
     def _linux_display_on() -> None:
         if sys.platform.startswith("linux"):
             subprocess.run(["xset", "dpms", "force", "on"], check=False, timeout=3.0)
+            MpvPlayback._activate_kiosk_session()
+
+    @staticmethod
+    def _activate_kiosk_session() -> None:
+        if not sys.platform.startswith("linux"):
+            return
+        try:
+            result = subprocess.run(
+                ["loginctl", "list-sessions", "--no-legend"],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=3.0,
+            )
+            for line in result.stdout.splitlines():
+                fields = line.split()
+                if len(fields) >= 5 and fields[2] == "bobs" and fields[3] == "seat0":
+                    subprocess.run(["loginctl", "activate", fields[0]], check=False, timeout=3.0)
+                    return
+        except (OSError, subprocess.TimeoutExpired):
+            pass

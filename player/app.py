@@ -37,8 +37,8 @@ def main() -> int:
     parser.add_argument(
         "--pause-display-seconds",
         type=float,
-        default=0.0,
-        help="turn off the display after this many seconds while paused (default: 0, disabled)",
+        default=60.0,
+        help="turn off the display after this many seconds while paused (default: 60)",
     )
     arguments = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
