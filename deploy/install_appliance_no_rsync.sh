@@ -51,9 +51,11 @@ systemctl enable lightdm
 systemctl disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
 
 for unit in getty@tty1.service getty@tty2.service getty@tty3.service; do
-  systemctl disable "$unit" >/dev/null 2>&1 || true
-  systemctl mask "$unit" >/dev/null 2>&1 || true
+  systemctl unmask "$unit" >/dev/null 2>&1 || true
+  systemctl enable "$unit" >/dev/null 2>&1 || true
+  systemctl start "$unit" >/dev/null 2>&1 || true
 done
+rm -f /etc/X11/xorg.conf.d/90-no-vt-switch.conf
 
 systemctl disable plymouth-start.service plymouth-quit.service plymouth-quit-wait.service >/dev/null 2>&1 || true
 systemctl mask plymouth-start.service plymouth-quit.service plymouth-quit-wait.service >/dev/null 2>&1 || true

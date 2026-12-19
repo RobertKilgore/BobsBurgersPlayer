@@ -37,6 +37,7 @@ pkill -KILL -u bobs mpv 2>/dev/null || true
 rm -f /etc/lightdm/lightdm.conf.d/90-bobs-burgers.conf
 rm -f /etc/default/grub.d/50_bobs-burgers.cfg
 rm -f /etc/grub.d/50_bobs-burgers.cfg
+rm -f /etc/X11/xorg.conf.d/90-no-vt-switch.conf
 
 systemctl unmask getty@tty1.service getty@tty2.service getty@tty3.service \
     plymouth-start.service plymouth-quit.service plymouth-quit-wait.service \

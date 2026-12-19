@@ -39,7 +39,7 @@ class MpvPlayback:
         mpv_executable: str | Path | None = None,
         editing_marker_path: str | Path | None = None,
         clock: Callable[[], float] = time.monotonic,
-        pause_display_seconds: float = 60.0,
+        pause_display_seconds: float = 0.0,
         display_off: Callable[[], None] | None = None,
         display_on: Callable[[], None] | None = None,
     ):

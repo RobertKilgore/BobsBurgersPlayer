@@ -151,7 +151,7 @@ class ApplianceSupervisorTests(unittest.TestCase):
         with patch.dict(os.environ, {"PAUSE_DISPLAY_SECONDS": "2"}, clear=False):
             self.assertEqual(supervisor.get_pause_display_seconds(), "2.0")
         with patch.dict(os.environ, {"PAUSE_DISPLAY_SECONDS": "invalid"}, clear=False):
-            self.assertEqual(supervisor.get_pause_display_seconds(), "60.0")
+            self.assertEqual(supervisor.get_pause_display_seconds(), "0.0")
         with patch.dict(os.environ, {"PAUSE_DISPLAY_SECONDS": "-5"}, clear=False):
             self.assertEqual(supervisor.get_pause_display_seconds(), "0.0")
 

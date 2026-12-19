@@ -52,11 +52,11 @@ def start_full_desktop_recovery() -> bool:
 
 
 def get_pause_display_seconds() -> str:
-    value = os.environ.get("PAUSE_DISPLAY_SECONDS", "60")
+    value = os.environ.get("PAUSE_DISPLAY_SECONDS", "0")
     try:
         seconds = float(value)
     except (TypeError, ValueError):
-        seconds = 60.0
+        seconds = 0.0
     return str(max(0.0, seconds))
 
 

@@ -50,6 +50,13 @@ for unit in plymouth-start.service plymouth-quit.service plymouth-quit-wait.serv
   systemctl mask "$unit" >/dev/null 2>&1 || true
 done
 
+for unit in getty@tty1.service getty@tty2.service getty@tty3.service; do
+  systemctl unmask "$unit" >/dev/null 2>&1 || true
+  systemctl enable "$unit" >/dev/null 2>&1 || true
+  systemctl start "$unit" >/dev/null 2>&1 || true
+done
+rm -f /etc/X11/xorg.conf.d/90-no-vt-switch.conf
+
 rm -f "$PROJECT/data/editing_mode.marker"
 systemctl restart lightdm
 
