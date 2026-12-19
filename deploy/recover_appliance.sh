@@ -35,6 +35,7 @@ sleep 1
 pkill -KILL -u bobs mpv 2>/dev/null || true
 
 rm -f /etc/lightdm/lightdm.conf.d/90-bobs-burgers.conf
+rm -f /etc/default/grub.d/50_bobs-burgers.cfg
 rm -f /etc/grub.d/50_bobs-burgers.cfg
 
 systemctl unmask getty@tty1.service getty@tty2.service getty@tty3.service \
@@ -45,6 +46,7 @@ systemctl enable getty@tty1.service 2>/dev/null || true
 systemctl enable plymouth-start.service plymouth-quit.service plymouth-quit-wait.service 2>/dev/null || true
 systemctl set-default graphical.target
 systemctl enable lightdm 2>/dev/null || true
+update-grub 2>/dev/null || true
 systemctl restart lightdm 2>/dev/null || systemctl start lightdm 2>/dev/null || true
 
 for attempt in $(seq 1 30); do

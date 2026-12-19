@@ -23,14 +23,21 @@ chown -R bobs:bobs /home/bobs/.config
 
 install -d -m 0755 /etc/lightdm/lightdm.conf.d
 install -m 0644 deploy/lightdm/90-bobs-burgers.conf /etc/lightdm/lightdm.conf.d/90-bobs-burgers.conf
-install -d -m 0755 /etc/grub.d
-install -m 0644 deploy/grub/50_bobs-burgers.cfg /etc/grub.d/50_bobs-burgers.cfg
+install -d -m 0755 /etc/default/grub.d
+install -m 0644 deploy/grub/50_bobs-burgers.cfg /etc/default/grub.d/50_bobs-burgers.cfg
+rm -f /etc/grub.d/50_bobs-burgers.cfg
 
 install -d -m 0755 /etc/systemd/system/graphical.target.wants
 install -m 0644 deploy/systemd/bobs-burgers.service /etc/systemd/system/bobs-burgers.service
 
 systemctl daemon-reload
 systemctl set-default graphical.target
+systemctl disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
+
+for unit in plymouth-start.service plymouth-quit.service plymouth-quit-wait.service; do
+  systemctl disable "$unit" >/dev/null 2>&1 || true
+  systemctl mask "$unit" >/dev/null 2>&1 || true
+done
 
 rm -f "$PROJECT/data/editing_mode.marker"
 systemctl restart lightdm

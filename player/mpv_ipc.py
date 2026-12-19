@@ -88,6 +88,7 @@ class MpvIpcPlayer:
                     "--no-config",
                     "--idle=yes",
                     "--force-window=yes",
+                    "--cursor-autohide=always",
                     "--hwdec=auto-safe",
                     "--gpu-hwdec-interop=auto",
                     "--video-sync=audio",

@@ -32,12 +32,14 @@ chown -R bobs:bobs /home/bobs/.config
 
 install -d -m 0755 /etc/lightdm/lightdm.conf.d
 install -m 0644 deploy/lightdm/90-bobs-burgers.conf /etc/lightdm/lightdm.conf.d/90-bobs-burgers.conf
-install -d -m 0755 /etc/grub.d
-install -m 0644 deploy/grub/50_bobs-burgers.cfg /etc/grub.d/50_bobs-burgers.cfg
+install -d -m 0755 /etc/default/grub.d
+install -m 0644 deploy/grub/50_bobs-burgers.cfg /etc/default/grub.d/50_bobs-burgers.cfg
+rm -f /etc/grub.d/50_bobs-burgers.cfg
 
 systemctl set-default graphical.target
 systemctl disable lightdm >/dev/null 2>&1 || true
 systemctl enable lightdm
+systemctl disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
 
 for unit in getty@tty1.service getty@tty2.service getty@tty3.service; do
   systemctl disable "$unit" >/dev/null 2>&1 || true

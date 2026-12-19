@@ -44,6 +44,42 @@ class ApplianceSupervisorTests(unittest.TestCase):
             self.assertNotIn("rm -rf /opt/bobs-burgers/.git", script)
             self.assertNotIn("rm -rf /opt/bobs-burgers/*", script)
 
+    def test_kiosk_boot_options_use_debian_grub_dropin(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        grub_options = (repository_root / "deploy/grub/50_bobs-burgers.cfg").read_text(encoding="utf-8")
+        for relative_script in (
+            "deploy/install_appliance.sh",
+            "deploy/install_appliance_no_rsync.sh",
+            "deploy/restart_kiosk.sh",
+        ):
+            script = (repository_root / relative_script).read_text(encoding="utf-8")
+            self.assertIn("/etc/default/grub.d", script)
+            self.assertNotIn(
+                "install -m 0644 deploy/grub/50_bobs-burgers.cfg /etc/grub.d",
+                script,
+            )
+        self.assertIn("quiet loglevel=3", grub_options)
+        self.assertNotIn("splash", grub_options)
+        restart = (repository_root / "deploy/restart_kiosk.sh").read_text(encoding="utf-8")
+        self.assertIn("systemctl mask", restart)
+        self.assertIn("plymouth-start.service", restart)
+        self.assertIn("NetworkManager-wait-online.service", restart)
+        mpv_ipc = (repository_root / "player/mpv_ipc.py").read_text(encoding="utf-8")
+        self.assertIn('"--cursor-autohide=always"', mpv_ipc)
+        recovery = (repository_root / "deploy/recover_appliance.sh").read_text(encoding="utf-8")
+        self.assertIn("update-grub", recovery)
+
+    def test_installers_disable_only_network_online_wait(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        for relative_script in (
+            "deploy/install_appliance.sh",
+            "deploy/install_appliance_no_rsync.sh",
+            "deploy/restart_kiosk.sh",
+        ):
+            script = (repository_root / relative_script).read_text(encoding="utf-8")
+            self.assertIn("systemctl disable NetworkManager-wait-online.service", script)
+            self.assertNotIn("systemctl disable NetworkManager.service", script)
+
     def test_restart_kiosk_explicitly_restores_service(self):
         repository_root = Path(__file__).resolve().parents[1]
         script = (repository_root / "deploy/restart_kiosk.sh").read_text(encoding="utf-8")

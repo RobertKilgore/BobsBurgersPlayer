@@ -32,6 +32,14 @@ sudo reboot
 
 The appliance session logs in automatically through Openbox. No desktop panel or normal XFCE desktop is shown. The systemd service runs the silent recovery supervisor, which restarts MPV whenever playback exits or fails.
 
+## Startup display and timing
+
+The installer writes kiosk kernel options to `/etc/default/grub.d/50_bobs-burgers.cfg`, which Debian's GRUB actually reads. It suppresses the Debian splash and routine status output, and masks Plymouth while kiosk mode is active. The brief GRUB `Loading Linux` / `Loading initial ramdisk` text occurs before Linux starts and may still flash briefly; the installer hides the menu but cannot suppress firmware output.
+
+Kiosk mode disables only `NetworkManager-wait-online.service`, not networking. On the Chromebook, that wait added about 4.8 seconds to the measured boot critical path. MPV also starts with cursor auto-hide so the transition does not leave a visible pointer over the blank window.
+
+The framebuffer-aperture message is hardware/driver diagnostic output. The low console log level should hide non-critical kernel messages; if the same warning remains after applying the GRUB drop-in, capture its exact text because it may be emitted by Xorg rather than the kernel.
+
 ## Recovery behavior
 
 - Missing media directory: the supervisor waits silently.
