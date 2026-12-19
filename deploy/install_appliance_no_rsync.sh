@@ -58,7 +58,9 @@ done
 systemctl disable plymouth-start.service plymouth-quit.service plymouth-quit-wait.service >/dev/null 2>&1 || true
 systemctl mask plymouth-start.service plymouth-quit.service plymouth-quit-wait.service >/dev/null 2>&1 || true
 
-install -m 0644 deploy/systemd/bobs-burgers.service /etc/systemd/system/bobs-burgers.service
+sed "s/@BOBS_UID@/$(id -u bobs)/g" deploy/systemd/bobs-burgers.service \
+  > /etc/systemd/system/bobs-burgers.service
+chmod 0644 /etc/systemd/system/bobs-burgers.service
 systemctl daemon-reload
 systemctl enable bobs-burgers.service
 

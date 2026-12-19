@@ -98,11 +98,15 @@ class ApplianceSupervisorTests(unittest.TestCase):
     def test_key_recovery_and_systemd_wait_for_display(self):
         repository_root = Path(__file__).resolve().parents[1]
         mpv_player = (repository_root / "player/mpv_player.py").read_text(encoding="utf-8")
+        mpv_ipc = (repository_root / "player/mpv_ipc.py").read_text(encoding="utf-8")
         unit = (repository_root / "deploy/systemd/bobs-burgers.service").read_text(encoding="utf-8")
         restart = (repository_root / "deploy/restart_kiosk.sh").read_text(encoding="utf-8")
         self.assertIn("/usr/local/sbin/bobs-burgers-recover", mpv_player)
+        self.assertIn('"--vo=gpu", "--gpu-context=x11egl"', mpv_ipc)
+        self.assertIn('sys.platform.startswith("linux")', mpv_ipc)
         self.assertIn("ExecStartPre=/bin/sh", unit)
-        self.assertIn("XDG_RUNTIME_DIR=/run/user/%U", unit)
+        self.assertIn("XDG_RUNTIME_DIR=/run/user/@BOBS_UID@", unit)
+        self.assertIn('$(id -u bobs)', restart)
         self.assertIn("systemctl restart lightdm", restart)
         self.assertIn('loginctl list-sessions --no-legend', restart)
 

@@ -37,7 +37,9 @@ if grep -q 'logsave -a -s \$FSCK_LOGFILE fsck' "$FSCK_FUNCTIONS"; then
 fi
 
 install -d -m 0755 /etc/systemd/system/graphical.target.wants
-install -m 0644 deploy/systemd/bobs-burgers.service /etc/systemd/system/bobs-burgers.service
+sed "s/@BOBS_UID@/$(id -u bobs)/g" deploy/systemd/bobs-burgers.service \
+  > /etc/systemd/system/bobs-burgers.service
+chmod 0644 /etc/systemd/system/bobs-burgers.service
 
 systemctl daemon-reload
 systemctl set-default graphical.target

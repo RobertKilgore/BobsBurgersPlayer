@@ -10,6 +10,7 @@ import select
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -88,6 +89,7 @@ class MpvIpcPlayer:
                     "--no-config",
                     "--idle=yes",
                     "--force-window=yes",
+                    *(["--vo=gpu", "--gpu-context=x11egl"] if sys.platform.startswith("linux") else []),
                     "--cursor-autohide=always",
                     "--hwdec=auto-safe",
                     "--gpu-hwdec-interop=auto",
