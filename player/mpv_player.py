@@ -424,6 +424,17 @@ class MpvPlayback:
         if not sys.platform.startswith("linux"):
             return
         try:
+            wake = subprocess.run(
+                ["sudo", "-n", "/usr/local/sbin/bobs-burgers-wake-kiosk"],
+                check=False,
+                capture_output=True,
+                timeout=3.0,
+            )
+            if wake.returncode == 0:
+                return
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        try:
             result = subprocess.run(
                 ["loginctl", "list-sessions", "--no-legend"],
                 check=False,

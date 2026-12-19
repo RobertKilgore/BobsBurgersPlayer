@@ -71,9 +71,11 @@ chown bobs:bobs /media/bobs-burgers
 
 install -m 0755 deploy/recover_appliance.sh /usr/local/sbin/bobs-burgers-recover
 install -m 0755 deploy/restart_kiosk.sh /usr/local/sbin/bobs-burgers-restart-kiosk
+install -m 0755 deploy/wake_kiosk.sh /usr/local/sbin/bobs-burgers-wake-kiosk
 cat >/etc/sudoers.d/bobs-burgers-recovery <<'EOF'
 bobs ALL=(root) NOPASSWD: /usr/local/sbin/bobs-burgers-recover
 bobs ALL=(root) NOPASSWD: /usr/local/sbin/bobs-burgers-restart-kiosk
+bobs ALL=(root) NOPASSWD: /usr/local/sbin/bobs-burgers-wake-kiosk
 EOF
 chmod 0440 /etc/sudoers.d/bobs-burgers-recovery
 

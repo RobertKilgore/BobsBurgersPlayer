@@ -91,6 +91,14 @@ for attempt in 1 2 3 4 5; do
   sleep 1
 done
 
+install -m 0755 "$PROJECT/deploy/wake_kiosk.sh" /usr/local/sbin/bobs-burgers-wake-kiosk
+cat >/etc/sudoers.d/bobs-burgers-recovery <<'EOF'
+bobs ALL=(root) NOPASSWD: /usr/local/sbin/bobs-burgers-recover
+bobs ALL=(root) NOPASSWD: /usr/local/sbin/bobs-burgers-restart-kiosk
+bobs ALL=(root) NOPASSWD: /usr/local/sbin/bobs-burgers-wake-kiosk
+EOF
+chmod 0440 /etc/sudoers.d/bobs-burgers-recovery
+
 update-grub
 update-initramfs -u -k all
 if [[ "$started" != true ]]; then
