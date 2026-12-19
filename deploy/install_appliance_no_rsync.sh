@@ -36,6 +36,15 @@ install -d -m 0755 /etc/default/grub.d
 install -m 0644 deploy/grub/50_bobs-burgers.cfg /etc/default/grub.d/50_bobs-burgers.cfg
 rm -f /etc/grub.d/50_bobs-burgers.cfg
 
+if grep -q '^quiet_boot="0"$' /etc/grub.d/10_linux; then
+  sed -i 's/^quiet_boot="0"$/quiet_boot="1"/' /etc/grub.d/10_linux
+fi
+
+FSCK_FUNCTIONS=/usr/share/initramfs-tools/scripts/functions
+if grep -q 'logsave -a -s \$FSCK_LOGFILE fsck' "$FSCK_FUNCTIONS"; then
+  sed -i 's/logsave -a -s \$FSCK_LOGFILE fsck/logsave -a \$FSCK_LOGFILE fsck/g' "$FSCK_FUNCTIONS"
+fi
+
 systemctl set-default graphical.target
 systemctl disable lightdm >/dev/null 2>&1 || true
 systemctl enable lightdm
@@ -65,6 +74,7 @@ EOF
 chmod 0440 /etc/sudoers.d/bobs-burgers-recovery
 
 update-grub
+update-initramfs -u -k all
 
 echo "Bob's Burgers appliance installed."
 echo "Place local media under /media/bobs-burgers and generate data/library.json before rebooting."
