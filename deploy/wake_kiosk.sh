@@ -1,9 +1,17 @@
 #!/bin/bash
 set -e
 
-for session in $(loginctl list-sessions --no-legend | awk '$3 == "bobs" && $4 == "seat0" { print $1 }'); do
-  loginctl activate "$session" 2>/dev/null || true
-  exit 0
-done
+bobs_session=""
+while read -r session uid user seat rest; do
+  if [[ "$user" == "bobs" && "$seat" == "seat0" ]]; then
+    bobs_session="$session"
+    break
+  fi
+done < <(loginctl list-sessions --no-legend)
 
-exit 1
+if [[ -n "$bobs_session" ]]; then
+  loginctl activate "$bobs_session"
+  exit 0
+fi
+
+systemctl restart lightdm

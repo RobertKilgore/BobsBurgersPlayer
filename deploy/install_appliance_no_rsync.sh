@@ -79,6 +79,10 @@ bobs ALL=(root) NOPASSWD: /usr/local/sbin/bobs-burgers-wake-kiosk
 EOF
 chmod 0440 /etc/sudoers.d/bobs-burgers-recovery
 
+install -d -m 0755 /etc/systemd/logind.conf.d
+install -m 0644 deploy/logind.conf.d/90-bobs-burgers.conf /etc/systemd/logind.conf.d/90-bobs-burgers.conf
+systemctl restart systemd-logind
+
 update-grub
 update-initramfs -u -k all
 

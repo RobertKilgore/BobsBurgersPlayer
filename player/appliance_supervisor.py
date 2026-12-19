@@ -60,6 +60,24 @@ def get_pause_display_seconds() -> str:
     return str(max(0.0, seconds))
 
 
+def keep_kiosk_session_active() -> None:
+    sudo = shutil.which("sudo")
+    script = Path("/usr/local/sbin/bobs-burgers-wake-kiosk")
+    if not sudo or not script.is_file():
+        return
+    try:
+        subprocess.run(
+            [sudo, "-n", str(script)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=4.0,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
 def main() -> int:
     logging.basicConfig(level=logging.CRITICAL)
     os.chdir(PROJECT_ROOT)
@@ -119,6 +137,7 @@ def main() -> int:
             except OSError:
                 pass
 
+        keep_kiosk_session_active()
         time.sleep(RETRY_SECONDS)
 
 

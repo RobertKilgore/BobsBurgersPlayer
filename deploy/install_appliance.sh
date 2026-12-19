@@ -83,5 +83,9 @@ chmod 0440 /etc/sudoers.d/bobs-burgers-recovery
 update-grub
 update-initramfs -u -k all
 
+install -d -m 0755 /etc/systemd/logind.conf.d
+install -m 0644 deploy/logind.conf.d/90-bobs-burgers.conf /etc/systemd/logind.conf.d/90-bobs-burgers.conf
+systemctl restart systemd-logind
+
 echo "Bob's Burgers appliance installed."
 echo "Place local media under /media/bobs-burgers and generate data/library.json before rebooting."

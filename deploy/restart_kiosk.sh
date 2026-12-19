@@ -109,3 +109,7 @@ if [[ "$started" != true ]]; then
 fi
 
 echo "Kiosk mode restarted. MPV and the appliance supervisor will return shortly."
+
+install -d -m 0755 /etc/systemd/logind.conf.d
+install -m 0644 deploy/logind.conf.d/90-bobs-burgers.conf /etc/systemd/logind.conf.d/90-bobs-burgers.conf
+systemctl restart systemd-logind
