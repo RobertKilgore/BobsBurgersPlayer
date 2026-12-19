@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import threading
 import time
+import os
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -37,12 +39,20 @@ class MpvPlayback:
         mpv_executable: str | Path | None = None,
         editing_marker_path: str | Path | None = None,
         clock: Callable[[], float] = time.monotonic,
+        pause_display_seconds: float = 60.0,
+        display_off: Callable[[], None] | None = None,
+        display_on: Callable[[], None] | None = None,
     ):
         self._media_directory = Path(media_directory).expanduser().resolve()
         self._state_store = state_store
         self._clock = clock
         self._lock = threading.RLock()
         self._shutdown = threading.Event()
+        self._pause_display_seconds = max(0.0, float(pause_display_seconds))
+        self._display_off = display_off or self._linux_display_off
+        self._display_on = display_on or self._linux_display_on
+        self._display_sleep_timer: threading.Timer | None = None
+        self._display_sleeping = False
         self._last_save_time = float("-inf")
         self._position_seconds = 0.0
         self._pending_seek: float | None = None
@@ -178,8 +188,50 @@ class MpvPlayback:
         with self._lock:
             paused = not bool(self._mpv.pause)
             self._mpv.pause = paused
+            if paused:
+                self._schedule_display_sleep()
+            else:
+                self._wake_display()
             self._save_state(force=True)
             return paused
+
+    def _schedule_display_sleep(self) -> None:
+        self._cancel_display_sleep_timer()
+        if self._pause_display_seconds <= 0:
+            return
+
+        def sleep_display() -> None:
+            with self._lock:
+                if self._shutdown.is_set() or not bool(self._mpv.pause):
+                    return
+                try:
+                    self._display_off()
+                    self._display_sleeping = True
+                except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                    LOGGER.warning("Could not turn off the display after pause: %s", error)
+
+        self._display_sleep_timer = threading.Timer(self._pause_display_seconds, sleep_display)
+        self._display_sleep_timer.daemon = True
+        self._display_sleep_timer.start()
+
+    def _cancel_display_sleep_timer(self) -> None:
+        if self._display_sleep_timer is not None:
+            self._display_sleep_timer.cancel()
+            self._display_sleep_timer = None
+
+    def _wake_display(self) -> None:
+        self._cancel_display_sleep_timer()
+        if not self._display_sleeping:
+            return
+        try:
+            self._display_on()
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+            LOGGER.warning("Could not turn on the display after unpause: %s", error)
+        finally:
+            self._display_sleeping = False
+            current = self.controller.current_episode
+            if current is not None:
+                self._mpv.show_text(format_episode_label(current), duration_ms=2500)
 
     def set_volume(self, volume: float) -> float:
         if isinstance(volume, bool) or not isinstance(volume, (int, float)) or not math.isfinite(volume):
@@ -202,6 +254,8 @@ class MpvPlayback:
 
         with self._lock:
             self._save_state(force=True)
+            self._cancel_display_sleep_timer()
+            self._wake_display()
             self._shutdown.set()
             self._mpv.terminate()
 
@@ -352,3 +406,13 @@ class MpvPlayback:
         except Exception:
             LOGGER.exception("Error in EOF watchdog")
         LOGGER.info("EOF watchdog stopped")
+
+    @staticmethod
+    def _linux_display_off() -> None:
+        if sys.platform.startswith("linux"):
+            subprocess.run(["xset", "dpms", "force", "off"], check=False, timeout=3.0)
+
+    @staticmethod
+    def _linux_display_on() -> None:
+        if sys.platform.startswith("linux"):
+            subprocess.run(["xset", "dpms", "force", "on"], check=False, timeout=3.0)

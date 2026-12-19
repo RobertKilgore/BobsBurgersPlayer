@@ -90,7 +90,16 @@ def make_episodes(count):
 
 
 class MpvPlaybackTests(unittest.TestCase):
-    def make_runtime(self, temporary_directory, count=3, state=None, editing_marker_path=None):
+    def make_runtime(
+        self,
+        temporary_directory,
+        count=3,
+        state=None,
+        editing_marker_path=None,
+        pause_display_seconds=60.0,
+        display_off=None,
+        display_on=None,
+    ):
         root = Path(temporary_directory)
         episodes = make_episodes(count)
         for episode in episodes:
@@ -106,6 +115,9 @@ class MpvPlaybackTests(unittest.TestCase):
             backend,
             editing_marker_path=editing_marker_path,
             clock=lambda: 100.0,
+            pause_display_seconds=pause_display_seconds,
+            display_off=display_off,
+            display_on=display_on,
         )
         return runtime, backend, store, episodes
 
@@ -282,6 +294,53 @@ class MpvPlaybackTests(unittest.TestCase):
             backend.emit_time_position(29.6)
 
             self.assertEqual(runtime.current_episode, episodes[1])
+
+    def test_pause_turns_display_off_and_unpause_wakes_it(self):
+        import threading
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            display_off_called = threading.Event()
+            display_on_called = threading.Event()
+
+            def display_off():
+                display_off_called.set()
+
+            def display_on():
+                display_on_called.set()
+
+            runtime, backend, _store, episodes = self.make_runtime(
+                temporary_directory,
+                pause_display_seconds=0.05,
+                display_off=display_off,
+                display_on=display_on,
+            )
+            runtime.start()
+
+            self.assertTrue(runtime.toggle_pause())
+            self.assertTrue(display_off_called.wait(1.0))
+            self.assertTrue(runtime._display_sleeping)
+
+            self.assertFalse(runtime.toggle_pause())
+            self.assertTrue(display_on_called.is_set())
+            self.assertFalse(runtime._display_sleeping)
+            self.assertEqual(backend.osd_messages[-1], ("S01E01: Episode 1", 2500))
+
+    def test_unpause_before_timeout_cancels_display_sleep(self):
+        import threading
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            display_off_called = threading.Event()
+
+            runtime, _backend, _store, _episodes = self.make_runtime(
+                temporary_directory,
+                pause_display_seconds=0.5,
+                display_off=display_off_called.set,
+            )
+            runtime.start()
+
+            self.assertTrue(runtime.toggle_pause())
+            self.assertFalse(runtime.toggle_pause())
+            self.assertFalse(display_off_called.wait(0.1))
 
 
 if __name__ == "__main__":
