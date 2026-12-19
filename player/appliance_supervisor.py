@@ -102,7 +102,6 @@ def main() -> int:
                     cwd=PROJECT_ROOT,
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
                     env=os.environ.copy(),
                 )
                 process.wait()

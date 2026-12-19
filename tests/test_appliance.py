@@ -106,9 +106,15 @@ class ApplianceSupervisorTests(unittest.TestCase):
         self.assertIn('sys.platform.startswith("linux")', mpv_ipc)
         self.assertIn("ExecStartPre=/bin/sh", unit)
         self.assertIn("XDG_RUNTIME_DIR=/run/user/@BOBS_UID@", unit)
+        self.assertIn("loginctl list-sessions --no-legend", unit)
+        self.assertIn("bobs[[:space:]]+seat0", unit)
         self.assertIn('$(id -u bobs)', restart)
         self.assertIn("systemctl restart lightdm", restart)
         self.assertIn('loginctl list-sessions --no-legend', restart)
+        supervisor = (repository_root / "player/appliance_supervisor.py").read_text(encoding="utf-8")
+        player_start = supervisor.split("process = subprocess.Popen(", 1)[1].split("process.wait()", 1)[0]
+        self.assertNotIn("stderr=subprocess.DEVNULL", player_start)
+        self.assertNotIn("stderr=subprocess.DEVNULL", mpv_ipc)
 
     def test_recovery_preserves_lightdm_seat(self):
         repository_root = Path(__file__).resolve().parents[1]

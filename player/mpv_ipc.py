@@ -114,7 +114,6 @@ class MpvIpcPlayer:
                 ],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
             )
             self._stream = self._connect(connect_timeout)
         except (OSError, RuntimeError):

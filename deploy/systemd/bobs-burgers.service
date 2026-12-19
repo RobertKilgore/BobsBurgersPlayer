@@ -10,7 +10,7 @@ WorkingDirectory=/opt/bobs-burgers
 Environment=DISPLAY=:0
 Environment=XAUTHORITY=/home/bobs/.Xauthority
 Environment=XDG_RUNTIME_DIR=/run/user/@BOBS_UID@
-ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do test -S /tmp/.X11-unix/X0 && test -e /home/bobs/.Xauthority && exit 0; sleep 1; done; exit 1'
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 60); do if test -S /tmp/.X11-unix/X0 && test -r /home/bobs/.Xauthority && test -d /run/user/@BOBS_UID@ && loginctl list-sessions --no-legend | grep -Eq "^[[:space:]]*[0-9]+[[:space:]]+[0-9]+[[:space:]]+bobs[[:space:]]+seat0([[:space:]]|$)"; then exit 0; fi; sleep 1; done; exit 1'
 ExecStart=/opt/bobs-burgers/.venv/bin/python -m player.appliance_supervisor
 Restart=always
 RestartSec=2
