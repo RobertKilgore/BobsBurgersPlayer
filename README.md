@@ -41,6 +41,8 @@ The playback command reads `data/library.json` and resumes the episode, position
 
 Keyboard controls: Space pauses/resumes, Right advances, Left returns to the previous selection (or restarts the current episode if more than five seconds have played), Home selects the first chronological episode, `s` toggles shuffle, and `+`/`-` adjust volume. Debug controls: `f` seeks forward 30 seconds; `x` toggles between normal speed and 10x. Episode starts and shuffle changes appear briefly in a centered, styled MPV OSD banner; the full-screen player controller remains hidden.
 
+Automatic display sleep is disabled during playback. When paused, the display can turn off after the configured pause timeout and wakes when playback resumes.
+
 `PlaybackController` in `player.playback` owns chronology, shuffle and navigation history. `MpvPlayback` in `player.mpv_player` handles MPV events and transport, while `player.state` saves resume position and navigation state atomically. Shuffle does not repeat an episode until its current shuffled bag is exhausted.
 
 ### Optional Pico 2 button controller

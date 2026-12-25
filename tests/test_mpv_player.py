@@ -391,6 +391,18 @@ class MpvPlaybackTests(unittest.TestCase):
             self.assertFalse(runtime._display_sleeping)
             self.assertEqual(backend.osd_messages[-1], ("S01E01: Episode 1", 2500))
 
+    def test_linux_display_auto_sleep_timeout_is_disabled(self):
+        with patch("player.mpv_player.sys.platform", "linux"), patch(
+            "player.mpv_player.subprocess.run"
+        ) as run:
+            MpvPlayback._linux_display_disable_auto_sleep()
+
+        run.assert_called_once_with(
+            ["xset", "dpms", "0", "0", "0"],
+            check=True,
+            timeout=3.0,
+        )
+
     def test_unpause_before_timeout_cancels_display_sleep(self):
         import threading
 

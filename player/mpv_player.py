@@ -83,7 +83,11 @@ class MpvPlayback:
         )
         self._volume_percent = saved_state.volume_percent
 
-        self._mpv = mpv_instance if mpv_instance is not None else self._create_mpv(mpv_executable)
+        if mpv_instance is None:
+            self._linux_display_disable_auto_sleep()
+            self._mpv = self._create_mpv(mpv_executable)
+        else:
+            self._mpv = mpv_instance
         self._mpv.volume = self._volume_percent
         self._register_callbacks()
         self._watchdog_thread = None
@@ -497,8 +501,18 @@ class MpvPlayback:
             subprocess.run(["xset", "dpms", "force", "off"], check=False, timeout=3.0)
 
     @staticmethod
+    def _linux_display_disable_auto_sleep() -> None:
+        if not sys.platform.startswith("linux"):
+            return
+        try:
+            subprocess.run(["xset", "dpms", "0", "0", "0"], check=True, timeout=3.0)
+        except (OSError, subprocess.SubprocessError) as error:
+            LOGGER.warning("Could not disable automatic display sleep: %s", error)
+
+    @staticmethod
     def _linux_display_on() -> None:
         if sys.platform.startswith("linux"):
+            MpvPlayback._linux_display_disable_auto_sleep()
             subprocess.run(["xset", "dpms", "force", "on"], check=False, timeout=3.0)
             MpvPlayback._activate_kiosk_session()
 
