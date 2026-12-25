@@ -10,6 +10,7 @@ from player.episodes import (
     load_episode_title_lookup,
     load_library,
     parse_episode_filename,
+    refresh_library_if_changed,
     save_library,
     scan_directory,
     sort_episodes,
@@ -105,6 +106,43 @@ class EpisodeLibraryTests(unittest.TestCase):
 
         self.assertEqual(loaded, episodes)
         self.assertEqual(payload["episodes"][0]["path"], "Season 01/S01E01.mp4")
+
+    def test_refresh_creates_and_preserves_empty_library(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            library_path = root / "data" / "library.json"
+
+            self.assertTrue(refresh_library_if_changed(root, library_path))
+            first_contents = library_path.read_text(encoding="utf-8")
+            self.assertEqual(load_library(library_path), [])
+
+            self.assertFalse(refresh_library_if_changed(root, library_path))
+            self.assertEqual(library_path.read_text(encoding="utf-8"), first_contents)
+
+    def test_refresh_rebuilds_library_when_media_file_set_changes(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            library_path = root / "library.json"
+            first_media = root / "S01E01.mkv"
+            first_media.write_bytes(b"video")
+
+            self.assertTrue(refresh_library_if_changed(root, library_path))
+            first_media.unlink()
+            (root / "S01E02.mkv").write_bytes(b"video")
+
+            self.assertTrue(refresh_library_if_changed(root, library_path))
+            self.assertEqual([episode.path for episode in load_library(library_path)], ["S01E02.mkv"])
+
+    def test_refresh_rebuilds_invalid_library(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            library_path = root / "library.json"
+            library_path.write_text("{", encoding="utf-8")
+            (root / "S01E01.mkv").write_bytes(b"video")
+
+            self.assertTrue(refresh_library_if_changed(root, library_path))
+
+            self.assertEqual([episode.path for episode in load_library(library_path)], ["S01E01.mkv"])
 
     def test_rejects_malformed_library_json(self):
         with tempfile.TemporaryDirectory() as temporary_directory:

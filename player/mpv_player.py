@@ -134,7 +134,7 @@ class MpvPlayback:
         with self._lock:
             self._cancel_missing_media_retry()
             if not self._episodes or not self._has_available_media():
-                self._mpv.show_text("MEDIA MISSING", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
+                self._mpv.show_text("NO CONTENT TO LOAD", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
                 return None
             episode = self.controller.current_episode or self.controller.start()
             if episode is not None:
@@ -305,11 +305,11 @@ class MpvPlayback:
             LOGGER.warning("Episode is missing after %s attempts: %s", attempt, media_path)
             self._mpv.show_text(f"MEDIA MISSING\nSkipping {episode_label}", duration_ms=3000)
             if not self._has_available_media():
-                self._mpv.show_text("MEDIA MISSING", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
+                self._mpv.show_text("NO CONTENT TO LOAD", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
                 return
             next_episode = self.controller.next_episode()
             if next_episode is None or next_episode.path == episode.path:
-                self._mpv.show_text("MEDIA MISSING", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
+                self._mpv.show_text("NO CONTENT TO LOAD", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
                 return
             self._play_episode(next_episode, 0.0)
             return

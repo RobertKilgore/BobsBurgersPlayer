@@ -11,7 +11,10 @@ import sys
 import time
 from pathlib import Path
 
+from player.episodes import refresh_library_if_changed
 
+
+LOGGER = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SETTINGS_PATH = PROJECT_ROOT / "data" / "appliance_settings.json"
 EDITING_MARKER = PROJECT_ROOT / "data" / "editing_mode.marker"
@@ -79,7 +82,7 @@ def keep_kiosk_session_active() -> None:
 
 
 def main() -> int:
-    logging.basicConfig(level=logging.CRITICAL)
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
     os.chdir(PROJECT_ROOT)
 
     recovery_started = False
@@ -111,8 +114,9 @@ def main() -> int:
         else:
             state_path = PROJECT_ROOT / "data" / "playback_state.json"
 
-        if media_path.is_dir() and library_path.is_file():
+        if media_path.is_dir():
             try:
+                refresh_library_if_changed(media_path, library_path)
                 process = subprocess.Popen(
                     [
                         sys.executable,
@@ -134,8 +138,8 @@ def main() -> int:
                     env=os.environ.copy(),
                 )
                 process.wait()
-            except OSError:
-                pass
+            except (OSError, ValueError) as error:
+                LOGGER.warning("Could not start playback: %s", error)
 
         keep_kiosk_session_active()
         time.sleep(RETRY_SECONDS)

@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from player.appliance import build_command, load_settings
 import player.appliance_supervisor as supervisor
@@ -170,6 +170,37 @@ class ApplianceEditingModeTests(unittest.TestCase):
     def test_marker_starts_full_desktop_recovery(self, _is_file, _which, popen):
         self.assertTrue(supervisor.start_full_desktop_recovery())
         popen.assert_called_once()
+
+    def test_supervisor_refreshes_library_before_starting_player(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            media_path = root / "media"
+            media_path.mkdir()
+            library_path = root / "data" / "library.json"
+            process = Mock()
+            process.wait.side_effect = KeyboardInterrupt
+
+            with (
+                patch.object(supervisor, "PROJECT_ROOT", root),
+                patch.object(
+                    supervisor,
+                    "read_settings",
+                    return_value={
+                        "media_directory": str(media_path),
+                        "library": str(library_path),
+                    },
+                ),
+                patch.object(supervisor, "editing_mode_active", return_value=False),
+                patch.object(supervisor, "refresh_library_if_changed") as refresh,
+                patch.object(supervisor.subprocess, "Popen", return_value=process) as popen,
+                patch.object(supervisor.os, "chdir"),
+                patch.object(supervisor.logging, "basicConfig"),
+            ):
+                with self.assertRaises(KeyboardInterrupt):
+                    supervisor.main()
+
+            refresh.assert_called_once_with(media_path, library_path)
+            popen.assert_called_once()
 
 
 if __name__ == "__main__":

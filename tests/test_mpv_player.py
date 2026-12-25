@@ -290,7 +290,7 @@ class MpvPlaybackTests(unittest.TestCase):
             self.assertEqual(Path(backend.played_paths[0]).name, episodes[1].path)
             self.assertTrue(any("Skipping S01E01" in message for message, _ in backend.osd_messages))
 
-    def test_start_displays_media_missing_when_no_episode_files_exist(self):
+    def test_start_displays_no_content_when_episode_files_are_missing(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
             for episode in episodes:
@@ -301,7 +301,19 @@ class MpvPlaybackTests(unittest.TestCase):
             self.assertEqual(backend.played_paths, [])
             self.assertEqual(
                 backend.osd_messages[-1],
-                ("MEDIA MISSING", MpvPlayback.MISSING_MEDIA_DISPLAY_MS),
+                ("NO CONTENT TO LOAD", MpvPlayback.MISSING_MEDIA_DISPLAY_MS),
+            )
+
+    def test_start_displays_no_content_when_library_is_empty(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, _episodes = self.make_runtime(temporary_directory, count=0)
+
+            self.assertIsNone(runtime.start())
+
+            self.assertEqual(backend.played_paths, [])
+            self.assertEqual(
+                backend.osd_messages[-1],
+                ("NO CONTENT TO LOAD", MpvPlayback.MISSING_MEDIA_DISPLAY_MS),
             )
 
     def test_close_after_mpv_shutdown_still_releases_backend(self):

@@ -270,3 +270,23 @@ def load_library(library_path: str | Path) -> list[Episode]:
         except (TypeError, ValueError) as error:
             raise LibraryError(f"invalid episode at index {index}: {error}") from error
     return sort_episodes(episodes)
+
+
+def refresh_library_if_changed(media_root: str | Path, library_path: str | Path) -> bool:
+    """Rebuild the JSON library when its episode records differ from the media scan."""
+
+    scanned_episodes = scan_directory(media_root)
+    try:
+        cached_episodes = load_library(library_path)
+    except FileNotFoundError:
+        cached_episodes = None
+    except LibraryError as error:
+        LOGGER.warning("Episode library is invalid and will be rebuilt: %s", error)
+        cached_episodes = None
+
+    if cached_episodes == scanned_episodes:
+        return False
+
+    save_library(scanned_episodes, library_path)
+    LOGGER.info("Rebuilt episode library with %d episode(s)", len(scanned_episodes))
+    return True

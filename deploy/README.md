@@ -17,7 +17,7 @@ The installer installs MPV, Openbox, LightDM, `unclutter`, Python venv support, 
 
 Place local media under `/media/bobs-burgers`. Edit `/opt/bobs-burgers/data/appliance_settings.json` if another mount path or library/state location is required.
 
-Generate the library on that machine:
+The appliance scans the media directory at startup and creates or rebuilds the library when its contents differ. To generate it manually:
 
 ```bash
 cd /opt/bobs-burgers
@@ -47,7 +47,8 @@ The ext4 root filesystem check still runs; its clean-summary text is no longer m
 ## Recovery behavior
 
 - Missing media directory: the supervisor waits silently.
-- Missing library: the supervisor waits silently.
+- Missing, invalid, or out-of-date library: the supervisor scans the media directory and rebuilds the library before starting playback.
+- Empty media directory: the player displays `NO CONTENT TO LOAD`.
 - MPV crash or exit: the service restarts it after a short delay.
 - Unexpected Python failure: the service restarts the player after a short delay.
 - Terminal text and desktop UI are suppressed from the normal appliance path.
