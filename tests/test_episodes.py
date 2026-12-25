@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from player.episodes import (
     Episode,
@@ -118,6 +119,43 @@ class EpisodeLibraryTests(unittest.TestCase):
 
             self.assertFalse(refresh_library_if_changed(root, library_path))
             self.assertEqual(library_path.read_text(encoding="utf-8"), first_contents)
+
+    def test_refresh_with_missing_media_root_keeps_valid_library(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            missing_media = root / "not-mounted"
+            library_path = root / "library.json"
+            episodes = [Episode("S01E01.mkv", "Episode 1", 1, 1)]
+            save_library(episodes, library_path)
+
+            self.assertFalse(refresh_library_if_changed(missing_media, library_path))
+            self.assertEqual(load_library(library_path), episodes)
+
+    def test_refresh_with_missing_media_root_creates_empty_library(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            missing_media = root / "not-mounted"
+            library_path = root / "library.json"
+
+            self.assertTrue(refresh_library_if_changed(missing_media, library_path))
+
+            self.assertEqual(load_library(library_path), [])
+
+    def test_refresh_preserves_library_when_directory_walk_fails(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            library_path = root / "library.json"
+            episodes = [Episode("S01E01.mkv", "Episode 1", 1, 1)]
+            save_library(episodes, library_path)
+
+            def failing_walk(_root, onerror):
+                onerror(OSError("media device disappeared"))
+                return iter(())
+
+            with patch("player.episodes.os.walk", side_effect=failing_walk):
+                self.assertFalse(refresh_library_if_changed(root, library_path))
+
+            self.assertEqual(load_library(library_path), episodes)
 
     def test_refresh_rebuilds_library_when_media_file_set_changes(self):
         with tempfile.TemporaryDirectory() as temporary_directory:

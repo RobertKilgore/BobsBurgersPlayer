@@ -46,7 +46,7 @@ The ext4 root filesystem check still runs; its clean-summary text is no longer m
 
 ## Recovery behavior
 
-- Missing media directory: the supervisor waits silently.
+- Missing media directory: the player starts and displays `NO CONTENT TO LOAD`; the last valid library is preserved until the media directory can be scanned.
 - Missing, invalid, or out-of-date library: the supervisor scans the media directory and rebuilds the library before starting playback.
 - Empty media directory: the player displays `NO CONTENT TO LOAD`.
 - MPV crash or exit: the service restarts it after a short delay.

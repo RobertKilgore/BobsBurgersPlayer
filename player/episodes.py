@@ -174,11 +174,14 @@ def parse_episode_filename(filename: str, directories: Iterable[str] = ()) -> tu
 def scan_directory(
     media_root: str | Path,
     title_lookup: Mapping[tuple[int, int], str] | None = None,
+    *,
+    fail_on_error: bool = False,
 ) -> list[Episode]:
     """Recursively scan a media directory and return supported video files.
 
-    Unreadable subdirectories are skipped with a warning. A missing root or a
-    path that is not a directory is reported to the caller.
+    Unreadable subdirectories are skipped with a warning unless
+    ``fail_on_error`` is true. A missing root or a path that is not a directory
+    is reported to the caller.
     """
 
     root = Path(media_root).expanduser().resolve()
@@ -189,6 +192,9 @@ def scan_directory(
     titles = load_episode_title_lookup() if title_lookup is None else title_lookup
 
     def log_walk_error(error: OSError) -> None:
+        if fail_on_error:
+            LOGGER.warning("Media directory scan failed: %s", error)
+            raise error
         LOGGER.warning("Skipping unreadable directory: %s", error)
 
     episodes: list[Episode] = []
@@ -275,7 +281,21 @@ def load_library(library_path: str | Path) -> list[Episode]:
 def refresh_library_if_changed(media_root: str | Path, library_path: str | Path) -> bool:
     """Rebuild the JSON library when its episode records differ from the media scan."""
 
-    scanned_episodes = scan_directory(media_root)
+    try:
+        scanned_episodes = scan_directory(media_root, fail_on_error=True)
+    except OSError as error:
+        LOGGER.warning("Could not scan media directory; retaining the last valid library: %s", error)
+        try:
+            load_library(library_path)
+        except FileNotFoundError:
+            save_library([], library_path)
+            return True
+        except LibraryError as library_error:
+            LOGGER.warning("Episode library is invalid and will be reset: %s", library_error)
+            save_library([], library_path)
+            return True
+        return False
+
     try:
         cached_episodes = load_library(library_path)
     except FileNotFoundError:

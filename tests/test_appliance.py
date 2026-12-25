@@ -175,7 +175,6 @@ class ApplianceEditingModeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             media_path = root / "media"
-            media_path.mkdir()
             library_path = root / "data" / "library.json"
             process = Mock()
             process.wait.side_effect = KeyboardInterrupt
@@ -191,7 +190,6 @@ class ApplianceEditingModeTests(unittest.TestCase):
                     },
                 ),
                 patch.object(supervisor, "editing_mode_active", return_value=False),
-                patch.object(supervisor, "refresh_library_if_changed") as refresh,
                 patch.object(supervisor.subprocess, "Popen", return_value=process) as popen,
                 patch.object(supervisor.os, "chdir"),
                 patch.object(supervisor.logging, "basicConfig"),
@@ -199,7 +197,8 @@ class ApplianceEditingModeTests(unittest.TestCase):
                 with self.assertRaises(KeyboardInterrupt):
                     supervisor.main()
 
-            refresh.assert_called_once_with(media_path, library_path)
+            self.assertTrue(library_path.is_file())
+            self.assertEqual(json.loads(library_path.read_text(encoding="utf-8"))["episodes"], [])
             popen.assert_called_once()
 
 

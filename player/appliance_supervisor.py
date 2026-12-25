@@ -114,32 +114,31 @@ def main() -> int:
         else:
             state_path = PROJECT_ROOT / "data" / "playback_state.json"
 
-        if media_path.is_dir():
-            try:
-                refresh_library_if_changed(media_path, library_path)
-                process = subprocess.Popen(
-                    [
-                        sys.executable,
-                        "-m",
-                        "player.app",
-                        str(media_path),
-                        "--library",
-                        str(library_path),
-                        "--state",
-                        str(state_path),
-                        "--mpv",
-                        "/usr/bin/mpv",
-                        "--pause-display-seconds",
-                        get_pause_display_seconds(),
-                    ],
-                    cwd=PROJECT_ROOT,
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    env=os.environ.copy(),
-                )
-                process.wait()
-            except (OSError, ValueError) as error:
-                LOGGER.warning("Could not start playback: %s", error)
+        try:
+            refresh_library_if_changed(media_path, library_path)
+            process = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "player.app",
+                    str(media_path),
+                    "--library",
+                    str(library_path),
+                    "--state",
+                    str(state_path),
+                    "--mpv",
+                    "/usr/bin/mpv",
+                    "--pause-display-seconds",
+                    get_pause_display_seconds(),
+                ],
+                cwd=PROJECT_ROOT,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                env=os.environ.copy(),
+            )
+            process.wait()
+        except (OSError, ValueError) as error:
+            LOGGER.warning("Could not start playback: %s", error)
 
         keep_kiosk_session_active()
         time.sleep(RETRY_SECONDS)
