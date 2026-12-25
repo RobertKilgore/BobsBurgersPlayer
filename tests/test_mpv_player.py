@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from player.episodes import Episode
 from player.mpv_player import MpvPlayback
@@ -209,6 +210,22 @@ class MpvPlaybackTests(unittest.TestCase):
             self.assertTrue(backend.pause)
             self.assertEqual(backend.volume, 0)
 
+    def test_volume_is_restored_and_changes_are_persisted(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, store, _episodes = self.make_runtime(
+                temporary_directory,
+                state=PlaybackState(volume_percent=37.5),
+            )
+
+            self.assertEqual(backend.volume, 37.5)
+            runtime.set_volume(62)
+            self.assertEqual(store.load().volume_percent, 62)
+
+            backend.observers["volume"]("volume", 44)
+            self.assertEqual(store.load().volume_percent, 44)
+
+            runtime.close()
+
     def test_debug_controls_seek_thirty_seconds_and_toggle_ten_x(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             runtime, backend, _store, _episodes = self.make_runtime(temporary_directory)
@@ -237,6 +254,55 @@ class MpvPlaybackTests(unittest.TestCase):
     def test_missing_mpv_executable_has_actionable_error(self):
         with self.assertRaisesRegex(RuntimeError, "MPV executable was not found"):
             MpvPlayback._create_mpv("missing-mpv-executable")
+
+    def test_missing_episode_retries_three_times_then_advances(self):
+        class FakeTimer:
+            instances = []
+
+            def __init__(self, _interval, function, args=()):
+                self.function = function
+                self.args = args
+                self.cancelled = False
+                self.instances.append(self)
+
+            def start(self):
+                pass
+
+            def cancel(self):
+                self.cancelled = True
+
+            def fire(self):
+                if not self.cancelled:
+                    self.function(*self.args)
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
+            (Path(temporary_directory) / episodes[0].path).unlink()
+            FakeTimer.instances.clear()
+
+            with patch("player.mpv_player.threading.Timer", FakeTimer):
+                runtime.start()
+                FakeTimer.instances[-1].fire()
+                FakeTimer.instances[-1].fire()
+
+            self.assertEqual(runtime.current_episode, episodes[1])
+            self.assertEqual(len(backend.played_paths), 1)
+            self.assertEqual(Path(backend.played_paths[0]).name, episodes[1].path)
+            self.assertTrue(any("Skipping S01E01" in message for message, _ in backend.osd_messages))
+
+    def test_start_displays_media_missing_when_no_episode_files_exist(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            runtime, backend, _store, episodes = self.make_runtime(temporary_directory)
+            for episode in episodes:
+                (Path(temporary_directory) / episode.path).unlink()
+
+            self.assertIsNone(runtime.start())
+
+            self.assertEqual(backend.played_paths, [])
+            self.assertEqual(
+                backend.osd_messages[-1],
+                ("MEDIA MISSING", MpvPlayback.MISSING_MEDIA_DISPLAY_MS),
+            )
 
     def test_close_after_mpv_shutdown_still_releases_backend(self):
         with tempfile.TemporaryDirectory() as temporary_directory:

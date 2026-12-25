@@ -36,6 +36,7 @@ class PlaybackState:
     shuffle_enabled: bool = False
     history_paths: tuple[str, ...] = ()
     history_index: int = -1
+    volume_percent: float = 100.0
 
     def __post_init__(self) -> None:
         if self.current_episode_path is not None:
@@ -49,6 +50,13 @@ class PlaybackState:
             or self.position_seconds < 0
         ):
             raise ValueError("position must be a finite non-negative number")
+        if (
+            isinstance(self.volume_percent, bool)
+            or not isinstance(self.volume_percent, (int, float))
+            or not math.isfinite(self.volume_percent)
+            or not 0 <= self.volume_percent <= 100
+        ):
+            raise ValueError("volume must be a finite number between 0 and 100")
         if not isinstance(self.shuffle_enabled, bool):
             raise ValueError("shuffle state must be a bool")
         if not isinstance(self.history_paths, tuple):
@@ -87,6 +95,7 @@ class PlaybackStateStore:
             return PlaybackState(
                 current_episode_path=payload.get("current_episode_path"),
                 position_seconds=payload.get("position_seconds", 0.0),
+                volume_percent=payload.get("volume_percent", 100.0),
                 shuffle_enabled=payload.get("shuffle_enabled", False),
                 history_paths=tuple(history_paths),
                 history_index=payload.get("history_index", -1),

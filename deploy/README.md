@@ -32,6 +32,10 @@ sudo reboot
 
 The appliance session logs in automatically through Openbox. No desktop panel or normal XFCE desktop is shown. The systemd service runs the silent recovery supervisor, which restarts MPV whenever playback exits or fails.
 
+## Optional Pico 2 button controller
+
+The player already accepts the keyboard shortcuts sent by the Pico 2 controller. Set up CircuitPython and wire the buttons using the [controller instructions](../tools/pico2_controller/README.md). Then plug the Pico into a Chromebook USB port while the player is running. It appears as a standard USB keyboard, so no Chromebook driver, package, service, or reboot is needed.
+
 ## Startup display and timing
 
 The installer writes kiosk kernel options to `/etc/default/grub.d/50_bobs-burgers.cfg`, which Debian's GRUB actually reads. It suppresses the Debian splash and routine status output, hides GRUB's simple-entry loading echoes, and masks Plymouth while kiosk mode is active.

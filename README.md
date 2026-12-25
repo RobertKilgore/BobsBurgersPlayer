@@ -1,6 +1,6 @@
 # Bob's Burgers Player
 
-The project provides a local episode library scanner, episode selection, and fullscreen MPV playback. It is controlled with keyboard shortcuts for development; physical buttons and notifications are not implemented yet. Python code uses only the standard library.
+The project provides a local episode library scanner, episode selection, and fullscreen MPV playback. It is controlled with keyboard shortcuts, and an optional Raspberry Pi Pico 2 can provide physical buttons as a USB keyboard. Python code uses only the standard library.
 
 ## Scan a media directory
 
@@ -37,11 +37,15 @@ python -m player.main "D:\Media\Bobs Burgers"
 python -m player.app "D:\Media\Bobs Burgers"
 ```
 
-The playback command reads `data/library.json` and resumes from `data/playback_state.json`. Use `--library`, `--state`, and `--mpv` to select different JSON files or the MPV executable.
+The playback command reads `data/library.json` and resumes the episode, position, and MPV volume saved in `data/playback_state.json`. Use `--library`, `--state`, and `--mpv` to select different JSON files or the MPV executable.
 
 Keyboard controls: Space pauses/resumes, Right advances, Left returns to the previous selection (or restarts the current episode if more than five seconds have played), Home selects the first chronological episode, `s` toggles shuffle, and `+`/`-` adjust volume. Debug controls: `f` seeks forward 30 seconds; `x` toggles between normal speed and 10x. Episode starts and shuffle changes appear briefly in a centered, styled MPV OSD banner; the full-screen player controller remains hidden.
 
 `PlaybackController` in `player.playback` owns chronology, shuffle and navigation history. `MpvPlayback` in `player.mpv_player` handles MPV events and transport, while `player.state` saves resume position and navigation state atomically. Shuffle does not repeat an episode until its current shuffled bag is exhausted.
+
+### Optional Pico 2 button controller
+
+The Pico presents as a standard USB keyboard and uses the same playback shortcuts. Follow [the Pico 2 controller setup](tools/pico2_controller/README.md) to install its CircuitPython firmware and wire buttons. The Chromebook needs no additional package or player configuration; once the Pico is set up, plug it into USB while the player is running.
 
 ## Editing kill switch
 

@@ -17,6 +17,7 @@ class PlaybackStateStoreTests(unittest.TestCase):
         state = PlaybackState(
             current_episode_path="Season 01/S01E02.mp4",
             position_seconds=92.5,
+            volume_percent=67.5,
             shuffle_enabled=True,
             history_paths=("Season 01/S01E01.mp4", "Season 01/S01E02.mp4"),
             history_index=1,
@@ -26,6 +27,13 @@ class PlaybackStateStoreTests(unittest.TestCase):
             store.save(state)
 
             self.assertEqual(store.load(), state)
+
+    def test_legacy_state_defaults_volume(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "state.json"
+            path.write_text(json.dumps({"version": 1}), encoding="utf-8")
+
+            self.assertEqual(PlaybackStateStore(path).load().volume_percent, 100.0)
 
     def test_corrupt_state_recovers_to_defaults(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -41,6 +49,10 @@ class PlaybackStateStoreTests(unittest.TestCase):
     def test_rejects_non_finite_position(self):
         with self.assertRaises(ValueError):
             PlaybackState(position_seconds=float("inf"))
+
+    def test_rejects_volume_outside_range(self):
+        with self.assertRaises(ValueError):
+            PlaybackState(volume_percent=101)
 
 
 if __name__ == "__main__":

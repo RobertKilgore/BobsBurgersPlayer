@@ -30,6 +30,10 @@ DEFAULT_EDITING_MARKER = PROJECT_ROOT / "data" / "editing_mode.marker"
 class MpvPlayback:
     """Play selected local episodes through python-mpv/libmpv."""
 
+    MISSING_MEDIA_RETRY_ATTEMPTS = 3
+    MISSING_MEDIA_RETRY_SECONDS = 3.0
+    MISSING_MEDIA_DISPLAY_MS = 60_000
+
     def __init__(
         self,
         episodes: list[Episode],
@@ -43,6 +47,7 @@ class MpvPlayback:
         display_off: Callable[[], None] | None = None,
         display_on: Callable[[], None] | None = None,
     ):
+        self._episodes = tuple(episodes)
         self._media_directory = Path(media_directory).expanduser().resolve()
         self._state_store = state_store
         self._clock = clock
@@ -62,8 +67,10 @@ class MpvPlayback:
         self._eof_advance_pending = False
         self._last_eof_advance_time = float("-inf")
         self._editing_marker_path = Path(editing_marker_path) if editing_marker_path is not None else DEFAULT_EDITING_MARKER
+        self._missing_attempts: dict[str, int] = {}
+        self._missing_retry_timer: threading.Timer | None = None
         saved_state = state_store.load()
-        self.controller = PlaybackController(episodes, shuffle_enabled=saved_state.shuffle_enabled)
+        self.controller = PlaybackController(self._episodes, shuffle_enabled=saved_state.shuffle_enabled)
         self.controller.restore_history(saved_state.history_paths, saved_state.history_index)
 
         if self.controller.current_episode is None and saved_state.current_episode_path is not None:
@@ -74,8 +81,10 @@ class MpvPlayback:
             if current is not None and current.path == saved_state.current_episode_path
             else 0.0
         )
+        self._volume_percent = saved_state.volume_percent
 
         self._mpv = mpv_instance if mpv_instance is not None else self._create_mpv(mpv_executable)
+        self._mpv.volume = self._volume_percent
         self._register_callbacks()
         self._watchdog_thread = None
         if mpv_instance is None:
@@ -97,6 +106,7 @@ class MpvPlayback:
         self._mpv.property_observer("time-pos")(self._on_time_position)
         self._mpv.property_observer("eof-reached")(self._on_eof_reached)
         self._mpv.property_observer("duration")(self._on_duration)
+        self._mpv.property_observer("volume")(self._on_volume)
         self._mpv.on_key_press("SPACE")(self.toggle_pause)
         self._mpv.on_key_press("RIGHT")(self.next_episode)
         self._mpv.on_key_press("LEFT")(self.previous_episode)
@@ -118,6 +128,10 @@ class MpvPlayback:
         """Begin the saved episode, resuming its saved position when possible."""
 
         with self._lock:
+            self._cancel_missing_media_retry()
+            if not self._episodes or not self._has_available_media():
+                self._mpv.show_text("MEDIA MISSING", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
+                return None
             episode = self.controller.current_episode or self.controller.start()
             if episode is not None:
                 self._play_episode(episode, self._position_seconds)
@@ -240,6 +254,8 @@ class MpvPlayback:
         value = max(0.0, min(100.0, float(volume)))
         with self._lock:
             self._mpv.volume = value
+            self._volume_percent = value
+            self._save_state(force=True)
         return value
 
     def adjust_volume(self, amount: float) -> float:
@@ -256,16 +272,45 @@ class MpvPlayback:
         with self._lock:
             self._save_state(force=True)
             self._cancel_display_sleep_timer()
+            self._cancel_missing_media_retry()
             self._wake_display()
             self._shutdown.set()
             self._mpv.terminate()
 
     def _play_episode(self, episode: Episode, start_position: float) -> None:
-        media_path = (self._media_directory / Path(episode.path)).resolve()
-        if not media_path.is_relative_to(self._media_directory):
-            raise ValueError(f"episode path escapes media directory: {episode.path}")
+        self._cancel_missing_media_retry()
+        media_path = self._episode_media_path(episode)
         if not media_path.is_file():
-            raise FileNotFoundError(f"episode file is missing: {media_path}")
+            attempt = self._missing_attempts.get(episode.path, 0) + 1
+            self._missing_attempts[episode.path] = attempt
+            episode_label = format_episode_label(episode)
+            if attempt < self.MISSING_MEDIA_RETRY_ATTEMPTS:
+                self._mpv.show_text(
+                    f"MEDIA MISSING\nRetry {attempt}/{self.MISSING_MEDIA_RETRY_ATTEMPTS}: {episode_label}",
+                    duration_ms=int(self.MISSING_MEDIA_RETRY_SECONDS * 1000),
+                )
+                self._missing_retry_timer = threading.Timer(
+                    self.MISSING_MEDIA_RETRY_SECONDS,
+                    self._retry_missing_episode,
+                    args=(episode, start_position),
+                )
+                self._missing_retry_timer.daemon = True
+                self._missing_retry_timer.start()
+                return
+
+            LOGGER.warning("Episode is missing after %s attempts: %s", attempt, media_path)
+            self._mpv.show_text(f"MEDIA MISSING\nSkipping {episode_label}", duration_ms=3000)
+            if not self._has_available_media():
+                self._mpv.show_text("MEDIA MISSING", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
+                return
+            next_episode = self.controller.next_episode()
+            if next_episode is None or next_episode.path == episode.path:
+                self._mpv.show_text("MEDIA MISSING", duration_ms=self.MISSING_MEDIA_DISPLAY_MS)
+                return
+            self._play_episode(next_episode, 0.0)
+            return
+
+        self._missing_attempts.pop(episode.path, None)
         self._position_seconds = max(0.0, start_position)
         self._pending_seek = self._position_seconds if self._position_seconds > 0 else None
         episode_label = format_episode_label(episode)
@@ -274,6 +319,27 @@ class MpvPlayback:
         self._playback_loaded = False
         self._mpv.play(str(media_path), title=episode_label)
         self._save_state(force=True)
+
+    def _episode_media_path(self, episode: Episode) -> Path:
+        media_path = (self._media_directory / Path(episode.path)).resolve()
+        if not media_path.is_relative_to(self._media_directory):
+            raise ValueError(f"episode path escapes media directory: {episode.path}")
+        return media_path
+
+    def _has_available_media(self) -> bool:
+        return any(self._episode_media_path(episode).is_file() for episode in self._episodes)
+
+    def _retry_missing_episode(self, episode: Episode, start_position: float) -> None:
+        with self._lock:
+            self._missing_retry_timer = None
+            if self._shutdown.is_set() or self.controller.current_episode != episode:
+                return
+            self._play_episode(episode, start_position)
+
+    def _cancel_missing_media_retry(self) -> None:
+        if self._missing_retry_timer is not None:
+            self._missing_retry_timer.cancel()
+            self._missing_retry_timer = None
 
     def _on_file_loaded(self, _event: Any) -> None:
         with self._lock:
@@ -334,6 +400,7 @@ class MpvPlayback:
         state = PlaybackState(
             current_episode_path=self.controller.current_episode.path if self.controller.current_episode else None,
             position_seconds=self._position_seconds,
+            volume_percent=self._volume_percent,
             shuffle_enabled=self.controller.shuffle_enabled,
             history_paths=tuple(episode.path for episode in history),
             history_index=self.controller.history_index,
@@ -378,6 +445,22 @@ class MpvPlayback:
             return
         with self._lock:
             self._duration_seconds = max(0.0, float(value))
+
+    def _on_volume(self, _name: str, value: Any) -> None:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            or not 0 <= value <= 100
+        ):
+            LOGGER.warning("Ignoring invalid MPV volume update: %r", value)
+            return
+        with self._lock:
+            volume = float(value)
+            if volume == self._volume_percent:
+                return
+            self._volume_percent = volume
+            self._save_state(force=True)
 
     def _eof_watchdog(self) -> None:
         """Poll MPV position and duration as a fallback for missed EOF events."""

@@ -46,8 +46,6 @@ def main() -> int:
     runtime: MpvPlayback | None = None
     try:
         episodes = load_library(arguments.library)
-        if not episodes:
-            parser.error(f"episode library is empty: {arguments.library}")
         runtime = MpvPlayback(
             episodes=episodes,
             media_directory=arguments.media_directory,
