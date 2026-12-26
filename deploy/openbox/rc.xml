@@ -8,4 +8,10 @@
       </action>
     </keybind>
   </keyboard>
+  <applications>
+    <application title="Authenticate">
+      <layer>below</layer>
+      <focus>no</focus>
+    </application>
+  </applications>
 </openbox_config>

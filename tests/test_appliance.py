@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -76,6 +77,19 @@ class ApplianceSupervisorTests(unittest.TestCase):
         self.assertIn('"--cursor-autohide=always"', mpv_ipc)
         recovery = (repository_root / "deploy/recover_appliance.sh").read_text(encoding="utf-8")
         self.assertIn("update-grub", recovery)
+
+    def test_authentication_dialog_stays_below_fullscreen_player(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        config = ET.parse(repository_root / "deploy/openbox/rc.xml").getroot()
+        namespace = {"openbox": "http://openbox.org/3.4/rc"}
+        application = config.find(
+            "openbox:applications/openbox:application[@title='Authenticate']",
+            namespace,
+        )
+
+        self.assertIsNotNone(application)
+        self.assertEqual(application.findtext("openbox:layer", namespaces=namespace), "below")
+        self.assertEqual(application.findtext("openbox:focus", namespaces=namespace), "no")
 
     def test_installers_disable_only_network_online_wait(self):
         repository_root = Path(__file__).resolve().parents[1]

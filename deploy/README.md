@@ -32,6 +32,8 @@ sudo reboot
 
 The appliance session logs in automatically through Openbox. No desktop panel or normal XFCE desktop is shown. The systemd service runs the silent recovery supervisor, which restarts MPV whenever playback exits or fails.
 
+PolicyKit dialogs titled `Authenticate` are kept below fullscreen windows and are not focused, so they cannot interrupt MPV playback. This only changes dialog visibility; it does not authorize or deny the requested operation.
+
 ## Optional Pico 2 button controller
 
 The player already accepts the keyboard shortcuts sent by the Pico 2 controller. Set up CircuitPython and wire the buttons using the [controller instructions](../tools/pico2_controller/README.md). Then plug the Pico into a Chromebook USB port while the player is running. It appears as a standard USB keyboard, so no Chromebook driver, package, service, or reboot is needed.
